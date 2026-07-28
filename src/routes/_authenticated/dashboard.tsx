@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { useSession } from "@/hooks/use-session";
@@ -30,12 +31,52 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
 
+const STATUS_LABELS: Record<string, string> = {
+  all: "كل الحالات",
+  pending: "قيد الانتظار",
+  succeeded: "مكتمل",
+  failed: "فشل",
+  refunded: "مُسترد",
+};
+
 function Dashboard() {
   const { user } = useSession();
   const { data: roles } = useSuspenseQuery(rolesQO);
   const { data: apps } = useSuspenseQuery(appsQO);
   const { data: dons } = useSuspenseQuery(donsQO);
   const isAdmin = roles.includes("admin");
+
+  const [campaignFilter, setCampaignFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  const campaignOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const d of dons) {
+      const id = d.campaign_id ?? "none";
+      const title = d.campaigns?.title ?? "بدون حملة";
+      if (!map.has(id)) map.set(id, title);
+    }
+    return Array.from(map.entries());
+  }, [dons]);
+
+  const filtered = useMemo(() => {
+    return dons.filter((d) => {
+      const cid = d.campaign_id ?? "none";
+      if (campaignFilter !== "all" && cid !== campaignFilter) return false;
+      if (statusFilter !== "all" && d.status !== statusFilter) return false;
+      return true;
+    });
+  }, [dons, campaignFilter, statusFilter]);
+
+  const totals = useMemo(() => {
+    const sum = (s: string) =>
+      filtered.filter((d) => d.status === s).reduce((a, b) => a + Number(b.amount || 0), 0);
+    return {
+      count: filtered.length,
+      succeeded: sum("succeeded"),
+      pending: sum("pending"),
+    };
+  }, [filtered]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -86,18 +127,72 @@ function Dashboard() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold mb-3">تعهداتي بالتبرع</h2>
-          {dons.length === 0 ? (
-            <p className="text-sm text-muted-foreground">لا يوجد تعهدات مسجّلة.</p>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <h2 className="text-xl font-bold">سجل تبرعاتي وتعهداتي</h2>
+            <div className="text-xs text-muted-foreground">
+              {totals.count} عملية · مكتمل: {totals.succeeded.toLocaleString("en")} · قيد الانتظار: {totals.pending.toLocaleString("en")}
+            </div>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2 mb-4">
+            <div>
+              <label className="block text-xs font-medium mb-1 text-muted-foreground">الحملة</label>
+              <select
+                value={campaignFilter}
+                onChange={(e) => setCampaignFilter(e.target.value)}
+                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="all">كل الحملات</option>
+                {campaignOptions.map(([id, title]) => (
+                  <option key={id} value={id}>{title}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1 text-muted-foreground">حالة الدفع</label>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                {Object.entries(STATUS_LABELS).map(([v, l]) => (
+                  <option key={v} value={v}>{l}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {filtered.length === 0 ? (
+            <p className="text-sm text-muted-foreground">لا توجد عمليات مطابقة للفلترة الحالية.</p>
           ) : (
             <ul className="space-y-2">
-              {dons.map((d) => (
-                <li key={d.id} className="rounded-xl border border-border bg-card p-4 flex justify-between items-center">
-                  <div>
-                    <div className="font-medium">{Number(d.amount).toLocaleString("en")} {d.currency}</div>
-                    <div className="text-xs text-muted-foreground">{new Date(d.created_at).toLocaleDateString("ar")}</div>
+              {filtered.map((d) => (
+                <li key={d.id} className="rounded-xl border border-border bg-card p-4 flex justify-between items-center gap-3">
+                  <div className="min-w-0">
+                    <div className="font-medium truncate">
+                      {Number(d.amount).toLocaleString("en")} {d.currency}
+                      {d.campaigns ? (
+                        <span className="text-muted-foreground font-normal"> · </span>
+                      ) : null}
+                      {d.campaigns ? (
+                        <Link to="/campaigns/$slug" params={{ slug: d.campaigns.slug }} className="text-primary hover:underline text-sm">
+                          {d.campaigns.title}
+                        </Link>
+                      ) : null}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {new Date(d.created_at).toLocaleDateString("ar")}
+                      {d.message ? ` · ${d.message}` : ""}
+                    </div>
                   </div>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{d.status}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-xs whitespace-nowrap ${
+                    d.status === "succeeded" ? "bg-primary/10 text-primary" :
+                    d.status === "pending" ? "bg-muted text-foreground" :
+                    d.status === "failed" ? "bg-destructive/10 text-destructive" :
+                    "bg-muted text-muted-foreground"
+                  }`}>
+                    {STATUS_LABELS[d.status] ?? d.status}
+                  </span>
                 </li>
               ))}
             </ul>
