@@ -14,16 +14,346 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      applications: {
+        Row: {
+          applicant_id: string
+          city: string | null
+          country: string
+          created_at: string
+          currency: string | null
+          full_name: string
+          household_size: number | null
+          id: string
+          need_type: Database["public"]["Enums"]["campaign_category"]
+          phone: string | null
+          requested_amount: number | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewer_notes: string | null
+          situation: string
+          status: Database["public"]["Enums"]["application_status"]
+          updated_at: string
+        }
+        Insert: {
+          applicant_id: string
+          city?: string | null
+          country: string
+          created_at?: string
+          currency?: string | null
+          full_name: string
+          household_size?: number | null
+          id?: string
+          need_type: Database["public"]["Enums"]["campaign_category"]
+          phone?: string | null
+          requested_amount?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          situation: string
+          status?: Database["public"]["Enums"]["application_status"]
+          updated_at?: string
+        }
+        Update: {
+          applicant_id?: string
+          city?: string | null
+          country?: string
+          created_at?: string
+          currency?: string | null
+          full_name?: string
+          household_size?: number | null
+          id?: string
+          need_type?: Database["public"]["Enums"]["campaign_category"]
+          phone?: string | null
+          requested_amount?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          situation?: string
+          status?: Database["public"]["Enums"]["application_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: string
+          metadata: Json | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          metadata?: Json | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          metadata?: Json | null
+        }
+        Relationships: []
+      }
+      campaign_updates: {
+        Row: {
+          body: string
+          campaign_id: string
+          created_at: string
+          id: string
+          posted_by: string | null
+          title: string
+        }
+        Insert: {
+          body: string
+          campaign_id: string
+          created_at?: string
+          id?: string
+          posted_by?: string | null
+          title: string
+        }
+        Update: {
+          body?: string
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          posted_by?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_updates_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaigns: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          category: Database["public"]["Enums"]["campaign_category"]
+          city: string | null
+          country: string | null
+          cover_image_url: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string | null
+          goal_amount: number
+          id: string
+          raised_amount: number
+          slug: string
+          status: Database["public"]["Enums"]["campaign_status"]
+          summary: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          category?: Database["public"]["Enums"]["campaign_category"]
+          city?: string | null
+          country?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          goal_amount: number
+          id?: string
+          raised_amount?: number
+          slug: string
+          status?: Database["public"]["Enums"]["campaign_status"]
+          summary: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          category?: Database["public"]["Enums"]["campaign_category"]
+          city?: string | null
+          country?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          goal_amount?: number
+          id?: string
+          raised_amount?: number
+          slug?: string
+          status?: Database["public"]["Enums"]["campaign_status"]
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      donations: {
+        Row: {
+          amount: number
+          campaign_id: string | null
+          created_at: string
+          currency: string
+          display_name: string | null
+          donor_id: string | null
+          id: string
+          is_anonymous: boolean
+          message: string | null
+          provider: string
+          provider_payment_id: string | null
+          status: Database["public"]["Enums"]["donation_status"]
+        }
+        Insert: {
+          amount: number
+          campaign_id?: string | null
+          created_at?: string
+          currency?: string
+          display_name?: string | null
+          donor_id?: string | null
+          id?: string
+          is_anonymous?: boolean
+          message?: string | null
+          provider?: string
+          provider_payment_id?: string | null
+          status?: Database["public"]["Enums"]["donation_status"]
+        }
+        Update: {
+          amount?: number
+          campaign_id?: string | null
+          created_at?: string
+          currency?: string
+          display_name?: string | null
+          donor_id?: string | null
+          id?: string
+          is_anonymous?: boolean
+          message?: string | null
+          provider?: string
+          provider_payment_id?: string | null
+          status?: Database["public"]["Enums"]["donation_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          country: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          country?: string | null
+          created_at?: string
+          display_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          country?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
-      [_ in never]: never
+      public_donation_feed: {
+        Row: {
+          amount: number | null
+          campaign_id: string | null
+          campaign_title: string | null
+          created_at: string | null
+          currency: string | null
+          display_name: string | null
+          id: string | null
+          message: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "reviewer" | "donor" | "beneficiary"
+      application_status: "submitted" | "under_review" | "approved" | "rejected"
+      campaign_category:
+        | "build"
+        | "renovation"
+        | "rent_sponsorship"
+        | "disaster_relief"
+        | "islamic_finance"
+        | "other"
+      campaign_status:
+        | "draft"
+        | "pending"
+        | "approved"
+        | "active"
+        | "completed"
+        | "archived"
+      donation_status: "pending" | "succeeded" | "failed" | "refunded"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +480,26 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "reviewer", "donor", "beneficiary"],
+      application_status: ["submitted", "under_review", "approved", "rejected"],
+      campaign_category: [
+        "build",
+        "renovation",
+        "rent_sponsorship",
+        "disaster_relief",
+        "islamic_finance",
+        "other",
+      ],
+      campaign_status: [
+        "draft",
+        "pending",
+        "approved",
+        "active",
+        "completed",
+        "archived",
+      ],
+      donation_status: ["pending", "succeeded", "failed", "refunded"],
+    },
   },
 } as const
