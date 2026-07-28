@@ -84,8 +84,6 @@ function AdminCampaigns() {
   );
 }
 
-function _unused() {
-  return null;
 
 
 function StatusBadge({ status }: { status: string }) {
