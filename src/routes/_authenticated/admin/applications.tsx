@@ -3,7 +3,9 @@ import { useSuspenseQuery, queryOptions, useMutation, useQueryClient } from "@ta
 import { useServerFn } from "@tanstack/react-start";
 import { toast, Toaster } from "sonner";
 import { useState } from "react";
+import { SparklesIcon } from "lucide-react";
 import { listAdminApplications, setApplicationStatus } from "@/lib/admin.functions";
+import { triageApplication } from "@/lib/ai-triage.functions";
 
 const qo = queryOptions({ queryKey: ["admin", "applications"], queryFn: () => listAdminApplications() });
 
