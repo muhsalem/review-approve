@@ -2,6 +2,9 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* Arabic + Latin fonts loaded via <link> in __root.tsx head() */
+
+
 @custom-variant dark (&:is(.dark *));
 
 /*
