@@ -68,7 +68,7 @@ const applicationSchema = z.object({
 });
 
 export const submitApplication = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => applicationSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { error, data: row } = await context.supabase
