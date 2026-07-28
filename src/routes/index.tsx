@@ -1,14 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
-import { HeartHandshakeIcon, ShieldCheckIcon, HomeIcon, GlobeIcon } from "lucide-react";
+import { HeartHandshakeIcon, ShieldCheckIcon, HomeIcon, GlobeIcon, ArrowLeftIcon, SparklesIcon } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { getTransparencyStats } from "@/lib/campaigns.functions";
+import { getTransparencyStats, listActiveCampaigns } from "@/lib/campaigns.functions";
+import { listStories, listPartners } from "@/lib/content.functions";
 
-const statsQO = queryOptions({
-  queryKey: ["transparency-stats"],
-  queryFn: () => getTransparencyStats(),
-});
+const statsQO = queryOptions({ queryKey: ["transparency-stats"], queryFn: () => getTransparencyStats() });
+const campQO = queryOptions({ queryKey: ["campaigns", "active"], queryFn: () => listActiveCampaigns() });
+const storiesQO = queryOptions({ queryKey: ["stories"], queryFn: () => listStories() });
+const partnersQO = queryOptions({ queryKey: ["partners"], queryFn: () => listPartners() });
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,24 +18,40 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "منصة تكافلية عالمية للتبرع لمشاريع بناء وترميم المنازل، كفالة إيجار الأسر المتعففة، وإغاثة المتضررين — بشفافية كاملة." },
       { property: "og:title", content: "سَكَن كريم — منصة تكافلية عالمية" },
       { property: "og:description", content: "تبرع لبناء سكن كريم للأسر المحتاجة حول العالم بشفافية وحوكمة." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(statsQO),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(statsQO),
+      context.queryClient.ensureQueryData(campQO),
+      context.queryClient.ensureQueryData(storiesQO),
+      context.queryClient.ensureQueryData(partnersQO),
+    ]);
+  },
   component: HomePage,
 });
 
 function HomePage() {
   const { data: stats } = useSuspenseQuery(statsQO);
+  const { data: campRes } = useSuspenseQuery(campQO);
+  const { data: stories } = useSuspenseQuery(storiesQO);
+  const { data: partners } = useSuspenseQuery(partnersQO);
+
+  const featured = campRes.data.slice(0, 3);
+  const topStories = stories.slice(0, 2);
+
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <main className="flex-1">
         {/* Hero */}
-        <section
-          className="relative overflow-hidden text-primary-foreground"
-          style={{ background: "var(--gradient-hero)" }}
-        >
+        <section className="relative overflow-hidden text-primary-foreground" style={{ background: "var(--gradient-hero)" }}>
           <div className="mx-auto max-w-6xl px-4 py-20 md:py-28 text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 backdrop-blur px-3 py-1 text-xs font-semibold mb-5">
+              <SparklesIcon className="h-3.5 w-3.5" /> منصة موثّقة · حوكمة شرعية · بيانات حقيقية
+            </span>
             <h1 className="text-4xl md:text-6xl font-black leading-tight">
               سَكَن كريم لكل أسرة<br />في كل بقعة
             </h1>
@@ -43,17 +60,14 @@ function HomePage() {
               كل ريال يذهب لمستفيد موثّق، بتقارير علنية.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/campaigns" className="rounded-lg bg-background text-primary px-6 py-3 font-bold hover:bg-background/90 transition">
-                استعرض الحملات
-              </Link>
-              <Link to="/apply" className="rounded-lg border border-primary-foreground/40 px-6 py-3 font-semibold hover:bg-primary-foreground/10 transition">
-                تقديم طلب مساعدة
-              </Link>
+              <Link to="/campaigns" className="rounded-lg bg-background text-primary px-6 py-3 font-bold hover:bg-background/90 transition">استعرض الحملات</Link>
+              <Link to="/apply" className="rounded-lg border border-primary-foreground/40 px-6 py-3 font-semibold hover:bg-primary-foreground/10 transition">تقديم طلب مساعدة</Link>
+              <Link to="/zakat" className="rounded-lg border border-primary-foreground/40 px-6 py-3 font-semibold hover:bg-primary-foreground/10 transition">حاسبة الزكاة</Link>
             </div>
           </div>
         </section>
 
-        {/* Live stats — real data only */}
+        {/* Live stats */}
         <section className="mx-auto max-w-6xl px-4 -mt-10 relative z-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-card rounded-2xl p-6 shadow-[var(--shadow-elevated)] border border-border">
             <Stat label="حملة نشطة" value={stats.totalCampaigns} />
@@ -61,28 +75,99 @@ function HomePage() {
             <Stat label="إجمالي المُجمّع" value={`${Math.round(stats.totalRaised).toLocaleString("en")} $`} />
             <Stat label="تبرعات مسجّلة" value={stats.totalDonations} />
           </div>
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            الأرقام تُحسب مباشرة من قاعدة البيانات، وليست بيانات تسويقية.
-          </p>
+          <p className="mt-3 text-center text-xs text-muted-foreground">الأرقام تُحسب مباشرة من قاعدة البيانات، وليست بيانات تسويقية.</p>
         </section>
+
+        {/* Featured campaigns */}
+        {featured.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4 py-16">
+            <div className="flex items-end justify-between mb-8">
+              <h2 className="text-2xl md:text-3xl font-bold">حملات تحتاج دعمك الآن</h2>
+              <Link to="/campaigns" className="text-primary text-sm font-semibold hover:underline inline-flex items-center gap-1">كل الحملات <ArrowLeftIcon className="h-4 w-4" /></Link>
+            </div>
+            <div className="grid gap-6 md:grid-cols-3">
+              {featured.map((c) => {
+                const pct = Math.min(100, Math.round((Number(c.raised_amount) / Math.max(1, Number(c.goal_amount))) * 100));
+                return (
+                  <Link key={c.id} to="/campaigns/$slug" params={{ slug: c.slug }} className="group rounded-2xl border border-border bg-card overflow-hidden shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-elevated)] transition-shadow">
+                    {c.cover_image_url ? (
+                      <img src={c.cover_image_url} alt={c.title} className="h-40 w-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                    ) : (<div className="h-40 w-full bg-gradient-to-br from-primary/20 to-secondary/20" />)}
+                    <div className="p-5">
+                      <h3 className="font-bold mb-2 group-hover:text-primary">{c.title}</h3>
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{c.summary}</p>
+                      <div className="h-2 rounded-full bg-muted overflow-hidden mb-2">
+                        <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="font-semibold text-primary">{Math.round(Number(c.raised_amount)).toLocaleString("en")} {c.currency}</span>
+                        <span className="text-muted-foreground">{pct}%</span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* Pillars */}
-        <section className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="text-2xl md:text-3xl font-bold text-center mb-10">أعمدة العمل</h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            <Pillar icon={HomeIcon} title="بناء وترميم" body="مشاريع سكنية موثّقة بمقاولين معتمدين، مع تقارير مصوّرة لكل مرحلة." />
-            <Pillar icon={HeartHandshakeIcon} title="كفالة إيجار" body="دعم شهري للأسر المتعففة بعد تحقق شرعي واجتماعي دقيق." />
-            <Pillar icon={GlobeIcon} title="إغاثة كوارث" body="استجابة سريعة للمناطق المنكوبة عبر شركاء محليين معتمدين." />
+        <section className="bg-muted/30 border-y border-border">
+          <div className="mx-auto max-w-6xl px-4 py-16">
+            <h2 className="text-2xl md:text-3xl font-bold text-center mb-10">أعمدة العمل</h2>
+            <div className="grid gap-6 md:grid-cols-3">
+              <Pillar icon={HomeIcon} title="بناء وترميم" body="مشاريع سكنية موثّقة بمقاولين معتمدين، مع تقارير مصوّرة لكل مرحلة." />
+              <Pillar icon={HeartHandshakeIcon} title="كفالة إيجار" body="دعم شهري للأسر المتعففة بعد تحقق شرعي واجتماعي دقيق." />
+              <Pillar icon={GlobeIcon} title="إغاثة كوارث" body="استجابة سريعة للمناطق المنكوبة عبر شركاء محليين معتمدين." />
+            </div>
           </div>
         </section>
 
+        {/* Stories preview */}
+        {topStories.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4 py-16">
+            <div className="flex items-end justify-between mb-8">
+              <h2 className="text-2xl md:text-3xl font-bold">قصص من الميدان</h2>
+              <Link to="/stories" className="text-primary text-sm font-semibold hover:underline inline-flex items-center gap-1">كل القصص <ArrowLeftIcon className="h-4 w-4" /></Link>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2">
+              {topStories.map((s) => (
+                <article key={s.id} className="rounded-2xl border border-border bg-card overflow-hidden">
+                  {(s.before_image_url || s.after_image_url) && (
+                    <div className="grid grid-cols-2 gap-1">
+                      {s.before_image_url && <img src={s.before_image_url} alt="قبل" className="h-40 w-full object-cover" loading="lazy" />}
+                      {s.after_image_url && <img src={s.after_image_url} alt="بعد" className="h-40 w-full object-cover" loading="lazy" />}
+                    </div>
+                  )}
+                  <div className="p-5">
+                    <h3 className="font-bold mb-1">{s.title}</h3>
+                    <p className="text-sm text-muted-foreground line-clamp-3">{s.summary}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Partners strip */}
+        {partners.length > 0 && (
+          <section className="bg-muted/30 border-y border-border">
+            <div className="mx-auto max-w-6xl px-4 py-10">
+              <p className="text-center text-sm text-muted-foreground mb-6">شركاؤنا في الأثر</p>
+              <div className="flex flex-wrap items-center justify-center gap-8 opacity-80">
+                {partners.map((p) => (
+                  <div key={p.id} className="text-sm font-semibold">{p.name}</div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Trust */}
-        <section className="bg-muted/40 border-y border-border">
-          <div className="mx-auto max-w-6xl px-4 py-14 grid gap-6 md:grid-cols-3 text-center">
-            <TrustItem icon={ShieldCheckIcon} title="شفافية كاملة" body="سجل تبرعات علني، تقارير مصروفات، ومستندات موردين." />
-            <TrustItem icon={ShieldCheckIcon} title="حوكمة شرعية" body="إشراف من هيئة شرعية مستقلة (قيد التوثيق العلني)." />
-            <TrustItem icon={ShieldCheckIcon} title="حماية البيانات" body="بيانات المستفيدين محمية بسياسات وصول صارمة (RLS)." />
-          </div>
+        <section className="mx-auto max-w-6xl px-4 py-16 grid gap-6 md:grid-cols-3 text-center">
+          <TrustItem icon={ShieldCheckIcon} title="شفافية كاملة" body="سجل تبرعات علني، تقارير مصروفات، ومستندات موردين." />
+          <TrustItem icon={ShieldCheckIcon} title="حوكمة شرعية" body="إشراف من هيئة شرعية مستقلة (قيد التوثيق العلني)." />
+          <TrustItem icon={ShieldCheckIcon} title="حماية البيانات" body="بيانات المستفيدين محمية بسياسات وصول صارمة (RLS)." />
         </section>
       </main>
       <SiteFooter />
@@ -91,32 +176,17 @@ function HomePage() {
 }
 
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="text-center">
-      <div className="text-2xl md:text-3xl font-black text-primary">{value}</div>
-      <div className="mt-1 text-xs md:text-sm text-muted-foreground">{label}</div>
-    </div>
-  );
+  return <div className="text-center"><div className="text-2xl md:text-3xl font-black text-primary">{value}</div><div className="mt-1 text-xs md:text-sm text-muted-foreground">{label}</div></div>;
 }
-
 function Pillar({ icon: Icon, title, body }: { icon: any; title: string; body: string }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-elevated)] transition-shadow">
-      <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary mb-4">
-        <Icon className="h-6 w-6" />
-      </div>
+      <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary mb-4"><Icon className="h-6 w-6" /></div>
       <h3 className="font-bold text-lg mb-2">{title}</h3>
       <p className="text-sm text-muted-foreground leading-relaxed">{body}</p>
     </div>
   );
 }
-
 function TrustItem({ icon: Icon, title, body }: { icon: any; title: string; body: string }) {
-  return (
-    <div>
-      <Icon className="mx-auto h-8 w-8 text-primary mb-3" />
-      <div className="font-semibold mb-1">{title}</div>
-      <p className="text-sm text-muted-foreground">{body}</p>
-    </div>
-  );
+  return <div><Icon className="mx-auto h-8 w-8 text-primary mb-3" /><div className="font-semibold mb-1">{title}</div><p className="text-sm text-muted-foreground">{body}</p></div>;
 }

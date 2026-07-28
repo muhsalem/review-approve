@@ -5,26 +5,36 @@ import { useState } from "react";
 import { toast, Toaster } from "sonner";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { ShareButtons } from "@/components/share-buttons";
 import { getCampaignBySlug } from "@/lib/campaign-detail.functions";
 import { pledgeDonation } from "@/lib/admin.functions";
 import { useSession } from "@/hooks/use-session";
-import { MapPinIcon } from "lucide-react";
+import { MapPinIcon, CalendarIcon, TargetIcon } from "lucide-react";
 
-const qo = (slug: string) =>
-  queryOptions({
-    queryKey: ["campaign", slug],
-    queryFn: () => getCampaignBySlug({ data: { slug } }),
-  });
+const qo = (slug: string) => queryOptions({
+  queryKey: ["campaign", slug],
+  queryFn: () => getCampaignBySlug({ data: { slug } }),
+});
 
 export const Route = createFileRoute("/campaigns/$slug")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `حملة ${params.slug} — سَكَن كريم` },
-      { name: "description", content: "تفاصيل الحملة وإمكانية التبرع." },
-      { property: "og:title", content: `حملة ${params.slug} — سَكَن كريم` },
-      { property: "og:description", content: "شارك في تحقيق أثر ملموس بالتبرع لهذه الحملة." },
-    ],
-  }),
+  head: ({ params, loaderData }) => {
+    const c: any = (loaderData as any)?.campaign;
+    const title = c ? `${c.title} — سَكَن كريم` : `حملة ${params.slug} — سَكَن كريم`;
+    const desc = c?.summary ?? "شارك في تحقيق أثر ملموس بالتبرع لهذه الحملة.";
+    const meta: any[] = [
+      { title },
+      { name: "description", content: desc },
+      { property: "og:title", content: title },
+      { property: "og:description", content: desc },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ];
+    if (c?.cover_image_url?.startsWith("https://")) {
+      meta.push({ property: "og:image", content: c.cover_image_url });
+      meta.push({ name: "twitter:image", content: c.cover_image_url });
+    }
+    return { meta };
+  },
   loader: ({ context, params }) => context.queryClient.ensureQueryData(qo(params.slug)),
   component: CampaignDetailPage,
 });
@@ -49,6 +59,7 @@ function CampaignDetailPage() {
   }
 
   const pct = Math.min(100, Math.round((Number(c.raised_amount) / Math.max(1, Number(c.goal_amount))) * 100));
+  const shareUrl = typeof window !== "undefined" ? window.location.href : `https://sakan-kareem.org/campaigns/${c.slug}`;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -63,28 +74,39 @@ function CampaignDetailPage() {
               <div className="h-64 w-full rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20" />
             )}
             <div>
-              <h1 className="text-3xl md:text-4xl font-black text-primary mb-2">{c.title}</h1>
-              {(c.country || c.city) && (
-                <div className="flex items-center gap-1 text-sm text-muted-foreground mb-4">
-                  <MapPinIcon className="h-4 w-4" />
-                  {[c.city, c.country].filter(Boolean).join(" — ")}
-                </div>
-              )}
+              <div className="flex flex-wrap items-center gap-3 mb-3 text-xs">
+                <span className="rounded-full bg-primary/10 text-primary px-3 py-1 font-semibold">{categoryLabel(c.category)}</span>
+                {(c.country || c.city) && (
+                  <span className="flex items-center gap-1 text-muted-foreground">
+                    <MapPinIcon className="h-3.5 w-3.5" />{[c.city, c.country].filter(Boolean).join(" — ")}
+                  </span>
+                )}
+                <span className="flex items-center gap-1 text-muted-foreground">
+                  <CalendarIcon className="h-3.5 w-3.5" />{new Date(c.created_at).toLocaleDateString("ar")}
+                </span>
+              </div>
+              <h1 className="text-3xl md:text-4xl font-black text-primary mb-3">{c.title}</h1>
               <p className="text-lg text-foreground/90 mb-4">{c.summary}</p>
-              {c.description && <div className="prose prose-sm max-w-none text-foreground/80 whitespace-pre-wrap">{c.description}</div>}
+              {c.description && <div className="prose prose-sm max-w-none text-foreground/80 whitespace-pre-wrap leading-relaxed">{c.description}</div>}
+              <div className="mt-6 pt-6 border-t border-border">
+                <ShareButtons url={shareUrl} title={c.title} />
+              </div>
             </div>
             {data.updates.length > 0 && (
               <section>
-                <h2 className="text-xl font-bold mb-3">التحديثات</h2>
-                <ul className="space-y-3">
+                <h2 className="text-xl font-bold mb-4 flex items-center gap-2"><TargetIcon className="h-5 w-5 text-primary" /> تحديثات الحملة</h2>
+                <ol className="relative border-r-2 border-primary/30 pr-6 space-y-4">
                   {data.updates.map((u) => (
-                    <li key={u.id} className="rounded-xl border border-border bg-card p-4">
-                      <div className="font-semibold">{u.title}</div>
-                      <div className="text-xs text-muted-foreground mb-1">{new Date(u.created_at).toLocaleDateString("ar")}</div>
-                      <p className="text-sm text-foreground/80">{u.body}</p>
+                    <li key={u.id} className="relative">
+                      <span className="absolute -right-[31px] top-1 h-3 w-3 rounded-full bg-primary ring-4 ring-background" />
+                      <div className="rounded-xl border border-border bg-card p-4">
+                        <div className="font-semibold">{u.title}</div>
+                        <div className="text-xs text-muted-foreground mb-2">{new Date(u.created_at).toLocaleDateString("ar")}</div>
+                        <p className="text-sm text-foreground/80 whitespace-pre-wrap">{u.body}</p>
+                      </div>
                     </li>
                   ))}
-                </ul>
+                </ol>
               </section>
             )}
           </div>
@@ -94,10 +116,10 @@ function CampaignDetailPage() {
                 {Math.round(Number(c.raised_amount)).toLocaleString("en")} {c.currency}
               </div>
               <div className="text-xs text-muted-foreground mb-3">من هدف {Math.round(Number(c.goal_amount)).toLocaleString("en")} {c.currency}</div>
-              <div className="h-2 w-full bg-muted rounded-full overflow-hidden mb-1">
-                <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+              <div className="h-3 w-full bg-muted rounded-full overflow-hidden mb-1">
+                <div className="h-full bg-gradient-to-l from-primary to-primary/70 transition-all duration-700" style={{ width: `${pct}%` }} />
               </div>
-              <div className="text-xs text-muted-foreground mb-6">{pct}%</div>
+              <div className="text-xs text-muted-foreground mb-6">{pct}% مكتمل</div>
               <PledgeBox campaignId={c.id} currency={c.currency} slug={c.slug} />
             </div>
           </aside>
@@ -108,6 +130,10 @@ function CampaignDetailPage() {
   );
 }
 
+function categoryLabel(c: string) {
+  return ({ build: "بناء", renovation: "ترميم", rent_sponsorship: "كفالة إيجار", disaster_relief: "إغاثة", islamic_finance: "تمويل إسلامي", other: "أخرى" } as any)[c] ?? c;
+}
+
 function PledgeBox({ campaignId, currency, slug }: { campaignId: string; currency: string; slug: string }) {
   const { user } = useSession();
   const qc = useQueryClient();
@@ -115,6 +141,7 @@ function PledgeBox({ campaignId, currency, slug }: { campaignId: string; currenc
   const [amount, setAmount] = useState<number>(50);
   const [anon, setAnon] = useState(false);
   const [msg, setMsg] = useState("");
+  const [monthly, setMonthly] = useState(false);
 
   const m = useMutation({
     mutationFn: (v: { amount: number; is_anonymous: boolean; message?: string }) =>
@@ -134,43 +161,50 @@ function PledgeBox({ campaignId, currency, slug }: { campaignId: string; currenc
     );
   }
 
+  const prefix = monthly ? "شهرياً" : "دفعة واحدة";
+
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         if (amount < 1) return;
-        m.mutate({ amount, is_anonymous: anon, message: msg.trim() || undefined });
+        const message = [monthly ? "[شهري]" : null, msg.trim()].filter(Boolean).join(" ").trim();
+        m.mutate({ amount, is_anonymous: anon, message: message || undefined });
       }}
       className="space-y-3"
     >
+      <div className="flex rounded-lg border border-input p-1 bg-muted/50">
+        <button type="button" onClick={() => setMonthly(false)} className={`flex-1 rounded px-2 py-1.5 text-xs font-medium ${!monthly ? "bg-background shadow" : "text-muted-foreground"}`}>مرة واحدة</button>
+        <button type="button" onClick={() => setMonthly(true)} className={`flex-1 rounded px-2 py-1.5 text-xs font-medium ${monthly ? "bg-background shadow" : "text-muted-foreground"}`}>شهري</button>
+      </div>
       <div>
-        <label className="block text-sm font-medium mb-1">المبلغ ({currency})</label>
+        <label className="block text-sm font-medium mb-1">المبلغ ({currency}) — {prefix}</label>
+        <div className="grid grid-cols-4 gap-1.5 mb-2">
+          {[10, 25, 50, 100, 250, 500, 1000, 0].map((v) => (
+            <button key={v} type="button" onClick={() => v > 0 && setAmount(v)}
+              className={`rounded-md border px-1 py-1.5 text-xs font-medium transition-colors ${amount === v ? "border-primary bg-primary/10 text-primary" : "border-input hover:bg-accent"}`}>
+              {v === 0 ? "مخصص" : v}
+            </button>
+          ))}
+        </div>
         <input
           type="number" min={1} step={1} value={amount}
           onChange={(e) => setAmount(Number(e.target.value))}
           className="w-full rounded-lg border border-input bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
         />
-        <div className="mt-2 flex gap-2">
-          {[25, 50, 100, 250].map((v) => (
-            <button key={v} type="button" onClick={() => setAmount(v)}
-              className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-xs hover:bg-accent">
-              {v}
-            </button>
-          ))}
-        </div>
       </div>
       <div>
         <label className="block text-sm font-medium mb-1">رسالة (اختياري)</label>
         <textarea maxLength={500} value={msg} onChange={(e) => setMsg(e.target.value)} rows={2}
-          className="w-full rounded-lg border border-input bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring" />
+          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
       </div>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm cursor-pointer">
         <input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} />
         تبرع باسم مجهول
       </label>
       <button disabled={m.isPending} type="submit"
-        className="w-full rounded-lg bg-primary py-2.5 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
-        {m.isPending ? "..." : "سجّل تعهد التبرع"}
+        className="w-full rounded-lg bg-primary py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity">
+        {m.isPending ? "..." : `تبرع بـ ${amount} ${currency} ${monthly ? "شهرياً" : ""}`}
       </button>
       <p className="text-[11px] text-muted-foreground leading-relaxed">
         بوابة الدفع الآلية غير متاحة حالياً في منطقة تشغيل الحساب. سيتم تسجيل التعهد وسنتواصل معك لإكمال التحويل عبر قناة معتمدة، مع إصدار إيصال رسمي.
