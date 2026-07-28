@@ -79,6 +79,7 @@ export const listAdminApplications = createServerFn({ method: "GET" })
 const setCampaignStatusSchema = z.object({
   id: z.string().uuid(),
   status: z.enum(["draft", "pending", "approved", "active", "completed", "archived"]),
+  reason: z.string().trim().min(5, "التبرير مطلوب").max(2000),
 });
 
 export const setCampaignStatus = createServerFn({ method: "POST" })
@@ -86,6 +87,8 @@ export const setCampaignStatus = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => setCampaignStatusSchema.parse(i))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    const { data: prev } = await context.supabase
+      .from("campaigns").select("status").eq("id", data.id).maybeSingle();
     const patch: any = { status: data.status };
     if (data.status === "approved" || data.status === "active") {
       patch.approved_by = context.userId;
@@ -93,11 +96,20 @@ export const setCampaignStatus = createServerFn({ method: "POST" })
     }
     const { error } = await context.supabase.from("campaigns").update(patch).eq("id", data.id);
     if (error) throw new Error(error.message);
+    await context.supabase.from("decision_log").insert({
+      entity_type: "campaign",
+      entity_id: data.id,
+      actor_id: context.userId,
+      from_status: prev?.status ?? null,
+      to_status: data.status,
+      reason: data.reason,
+    });
     await context.supabase.from("audit_log").insert({
       actor_id: context.userId,
       action: `campaign.status.${data.status}`,
       entity_type: "campaign",
       entity_id: data.id,
+      metadata: { reason: data.reason, from: prev?.status ?? null },
     });
     return { ok: true };
   });
@@ -106,6 +118,8 @@ const setApplicationStatusSchema = z.object({
   id: z.string().uuid(),
   status: z.enum(["submitted", "under_review", "approved", "rejected"]),
   reviewer_notes: z.string().trim().max(2000).optional(),
+  reason: z.string().trim().min(5, "التبرير مطلوب").max(2000),
+  ai_assessment_id: z.string().uuid().optional(),
 });
 
 export const setApplicationStatus = createServerFn({ method: "POST" })
@@ -113,6 +127,8 @@ export const setApplicationStatus = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => setApplicationStatusSchema.parse(i))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    const { data: prev } = await context.supabase
+      .from("applications").select("status").eq("id", data.id).maybeSingle();
     const { error } = await context.supabase
       .from("applications")
       .update({
@@ -123,14 +139,55 @@ export const setApplicationStatus = createServerFn({ method: "POST" })
       })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
+    await context.supabase.from("decision_log").insert({
+      entity_type: "application",
+      entity_id: data.id,
+      actor_id: context.userId,
+      from_status: prev?.status ?? null,
+      to_status: data.status,
+      reason: data.reason,
+      ai_assessment_id: data.ai_assessment_id ?? null,
+      metadata: data.reviewer_notes ? { reviewer_notes: data.reviewer_notes } : null,
+    });
     await context.supabase.from("audit_log").insert({
       actor_id: context.userId,
       action: `application.status.${data.status}`,
       entity_type: "application",
       entity_id: data.id,
+      metadata: { reason: data.reason, from: prev?.status ?? null, ai_assessment_id: data.ai_assessment_id ?? null },
     });
     return { ok: true };
   });
+
+const historySchema = z.object({
+  entity_type: z.enum(["application", "campaign"]),
+  entity_id: z.string().uuid(),
+});
+
+export const getDecisionHistory = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => historySchema.parse(i))
+  .handler(async ({ data, context }) => {
+    const [decisions, assessments] = await Promise.all([
+      context.supabase.from("decision_log")
+        .select("id, from_status, to_status, reason, actor_id, ai_assessment_id, metadata, created_at")
+        .eq("entity_type", data.entity_type)
+        .eq("entity_id", data.entity_id)
+        .order("created_at", { ascending: false }),
+      data.entity_type === "application"
+        ? context.supabase.from("ai_assessments")
+            .select("id, model, score, priority, recommendation, summary, red_flags, actor_id, created_at")
+            .eq("application_id", data.entity_id)
+            .order("created_at", { ascending: false })
+        : Promise.resolve({ data: [], error: null } as any),
+    ]);
+    if (decisions.error) throw new Error(decisions.error.message);
+    return {
+      decisions: decisions.data ?? [],
+      assessments: (assessments as any).data ?? [],
+    };
+  });
+
 
 const createCampaignSchema = z.object({
   slug: z.string().trim().min(3).max(80).regex(/^[a-z0-9-]+$/),

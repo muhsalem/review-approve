@@ -64,5 +64,25 @@ ${app.situation}
     const raw = json.choices?.[0]?.message?.content ?? "{}";
     let parsed: any;
     try { parsed = JSON.parse(raw); } catch { parsed = { summary: raw, priority: "متوسطة", score: 50, recommendation: "review", red_flags: [], next_steps: [] }; }
-    return parsed;
+
+    // Persist assessment for audit
+    const { data: saved } = await context.supabase
+      .from("ai_assessments")
+      .insert({
+        application_id: data.application_id,
+        actor_id: context.userId,
+        model: "google/gemini-2.5-flash",
+        prompt,
+        response: parsed,
+        score: typeof parsed.score === "number" ? parsed.score : null,
+        priority: parsed.priority ?? null,
+        recommendation: parsed.recommendation ?? null,
+        red_flags: parsed.red_flags ?? [],
+        summary: parsed.summary ?? null,
+      })
+      .select("id, created_at")
+      .single();
+
+    return { ...parsed, assessment_id: saved?.id, created_at: saved?.created_at };
   });
+
