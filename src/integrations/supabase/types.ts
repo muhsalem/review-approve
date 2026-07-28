@@ -14,6 +14,59 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_assessments: {
+        Row: {
+          actor_id: string | null
+          application_id: string
+          created_at: string
+          id: string
+          model: string
+          priority: string | null
+          prompt: string
+          recommendation: string | null
+          red_flags: Json | null
+          response: Json
+          score: number | null
+          summary: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          application_id: string
+          created_at?: string
+          id?: string
+          model: string
+          priority?: string | null
+          prompt: string
+          recommendation?: string | null
+          red_flags?: Json | null
+          response: Json
+          score?: number | null
+          summary?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          application_id?: string
+          created_at?: string
+          id?: string
+          model?: string
+          priority?: string | null
+          prompt?: string
+          recommendation?: string | null
+          red_flags?: Json | null
+          response?: Json
+          score?: number | null
+          summary?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_assessments_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       applications: {
         Row: {
           applicant_id: string
@@ -237,6 +290,53 @@ export type Database = {
           subject?: string | null
         }
         Relationships: []
+      }
+      decision_log: {
+        Row: {
+          actor_id: string
+          ai_assessment_id: string | null
+          created_at: string
+          entity_id: string
+          entity_type: string
+          from_status: string | null
+          id: string
+          metadata: Json | null
+          reason: string
+          to_status: string
+        }
+        Insert: {
+          actor_id: string
+          ai_assessment_id?: string | null
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          from_status?: string | null
+          id?: string
+          metadata?: Json | null
+          reason: string
+          to_status: string
+        }
+        Update: {
+          actor_id?: string
+          ai_assessment_id?: string | null
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          from_status?: string | null
+          id?: string
+          metadata?: Json | null
+          reason?: string
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "decision_log_ai_assessment_id_fkey"
+            columns: ["ai_assessment_id"]
+            isOneToOne: false
+            referencedRelation: "ai_assessments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       donations: {
         Row: {
