@@ -17,10 +17,20 @@ function AdminCampaigns() {
   const qc = useQueryClient();
   const setStatus = useServerFn(setCampaignStatus);
   const m = useMutation({
-    mutationFn: (v: { id: string; status: any }) => setStatus({ data: v }),
-    onSuccess: () => { toast.success("تم التحديث"); qc.invalidateQueries({ queryKey: ["admin", "campaigns"] }); qc.invalidateQueries({ queryKey: ["campaigns"] }); },
+    mutationFn: (v: { id: string; status: any; reason: string }) => setStatus({ data: v }),
+    onSuccess: () => { toast.success("تم التحديث مع تسجيل التبرير"); qc.invalidateQueries({ queryKey: ["admin", "campaigns"] }); qc.invalidateQueries({ queryKey: ["campaigns"] }); },
     onError: (e: any) => toast.error(e.message ?? "خطأ"),
   });
+
+  function changeStatus(id: string, currentStatus: string, next: string) {
+    if (next === currentStatus) return;
+    const reason = window.prompt(`اكتب سبب/تبرير تغيير الحالة إلى «${next}» (سيُسجَّل في سجل التدقيق):`);
+    if (!reason || reason.trim().length < 5) {
+      toast.error("التبرير مطلوب (5 أحرف على الأقل)");
+      return;
+    }
+    m.mutate({ id, status: next, reason: reason.trim() });
+  }
 
   return (
     <div>
@@ -53,7 +63,7 @@ function AdminCampaigns() {
                     <select
                       value={c.status}
                       disabled={m.isPending}
-                      onChange={(e) => m.mutate({ id: c.id, status: e.target.value })}
+                      onChange={(e) => changeStatus(c.id, c.status, e.target.value)}
                       className="rounded-md border border-input bg-background px-2 py-1"
                     >
                       <option value="draft">مسودة</option>
@@ -73,6 +83,10 @@ function AdminCampaigns() {
     </div>
   );
 }
+
+function _unused() {
+  return null;
+
 
 function StatusBadge({ status }: { status: string }) {
   const color =
