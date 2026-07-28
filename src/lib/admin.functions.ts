@@ -28,11 +28,15 @@ export const listMyDonations = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("donations")
-      .select("id, amount, currency, status, created_at, campaign_id")
+      .select("id, amount, currency, status, created_at, campaign_id, message, is_anonymous, campaigns(id, slug, title)")
       .eq("donor_id", context.userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return (data ?? []) as Array<{
+      id: string; amount: number; currency: string; status: string; created_at: string;
+      campaign_id: string | null; message: string | null; is_anonymous: boolean;
+      campaigns: { id: string; slug: string; title: string } | null;
+    }>;
   });
 
 export const getMyRoles = createServerFn({ method: "GET" })
