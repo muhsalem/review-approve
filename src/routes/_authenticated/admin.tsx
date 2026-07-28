@@ -31,9 +31,10 @@ function AdminLayout() {
           <div className="flex items-center gap-2 font-bold text-primary">
             <ShieldIcon className="h-5 w-5" /> لوحة الإدارة
           </div>
-          <nav className="flex gap-1 text-sm">
+          <nav className="flex gap-1 text-sm flex-wrap">
             <AdminLink to="/admin">الحملات</AdminLink>
             <AdminLink to="/admin/applications">الطلبات</AdminLink>
+            <AdminLink to="/admin/analytics">المؤشرات</AdminLink>
             <AdminLink to="/admin/new-campaign">حملة جديدة</AdminLink>
           </nav>
         </div>
