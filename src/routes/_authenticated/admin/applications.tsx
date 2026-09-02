@@ -81,11 +81,30 @@ function Row({ a }: { a: any }) {
       <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
         <div>
           <div className="font-bold">{a.full_name} <span className="text-xs text-muted-foreground">— {a.country}{a.city ? ` / ${a.city}` : ""}</span></div>
-          <div className="text-xs text-muted-foreground">{a.need_type} · طلب {a.requested_amount ? `${Number(a.requested_amount).toLocaleString("en")} ${a.currency}` : "—"}</div>
+          <div className="text-xs text-muted-foreground">
+            {a.programs?.name ?? a.need_type} · طلب {a.requested_amount ? `${Number(a.requested_amount).toLocaleString("en")} ${a.currency}` : "—"}
+          </div>
         </div>
-        <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{a.status}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {a.hsi_band && (
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${bandInfo(a.hsi_band as HsiBand).className}`}>
+              HSI {a.hsi_score} · {bandInfo(a.hsi_band as HsiBand).label}
+            </span>
+          )}
+          {a.sla_due_at && (
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
+              استحقاق {new Date(a.sla_due_at).toLocaleDateString("ar")}
+            </span>
+          )}
+          <span className="rounded-full bg-secondary px-2 py-0.5 text-xs">{stageLabel(a.case_stage ?? "intake")}</span>
+          <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{a.status}</span>
+        </div>
       </div>
       <p className="text-sm text-foreground/80 whitespace-pre-wrap mb-3">{a.situation}</p>
+
+      <HsiPanel applicationId={a.id} />
+      <StagePanel applicationId={a.id} current={a.case_stage ?? "intake"} />
+
 
       {ai && (
         <div className="mb-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
