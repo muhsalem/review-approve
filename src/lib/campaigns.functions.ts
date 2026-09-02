@@ -63,9 +63,11 @@ const applicationSchema = z.object({
   city: z.string().trim().max(80).optional(),
   household_size: z.number().int().min(1).max(50).optional(),
   need_type: z.enum(["build", "renovation", "rent_sponsorship", "disaster_relief", "islamic_finance", "other"]),
+  program_id: z.string().uuid().optional(),
   requested_amount: z.number().min(0).max(10_000_000).optional(),
   situation: z.string().trim().min(20).max(4000),
 });
+
 
 export const submitApplication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

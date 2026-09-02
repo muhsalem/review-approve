@@ -70,62 +70,85 @@ export type Database = {
       applications: {
         Row: {
           applicant_id: string
+          case_stage: Database["public"]["Enums"]["case_stage"]
           city: string | null
           country: string
           created_at: string
           currency: string | null
           full_name: string
           household_size: number | null
+          hsi_band: Database["public"]["Enums"]["hsi_band"] | null
+          hsi_score: number | null
           id: string
           need_type: Database["public"]["Enums"]["campaign_category"]
           phone: string | null
+          program_id: string | null
           requested_amount: number | null
           reviewed_at: string | null
           reviewed_by: string | null
           reviewer_notes: string | null
           situation: string
+          sla_due_at: string | null
           status: Database["public"]["Enums"]["application_status"]
           updated_at: string
         }
         Insert: {
           applicant_id: string
+          case_stage?: Database["public"]["Enums"]["case_stage"]
           city?: string | null
           country: string
           created_at?: string
           currency?: string | null
           full_name: string
           household_size?: number | null
+          hsi_band?: Database["public"]["Enums"]["hsi_band"] | null
+          hsi_score?: number | null
           id?: string
           need_type: Database["public"]["Enums"]["campaign_category"]
           phone?: string | null
+          program_id?: string | null
           requested_amount?: number | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           reviewer_notes?: string | null
           situation: string
+          sla_due_at?: string | null
           status?: Database["public"]["Enums"]["application_status"]
           updated_at?: string
         }
         Update: {
           applicant_id?: string
+          case_stage?: Database["public"]["Enums"]["case_stage"]
           city?: string | null
           country?: string
           created_at?: string
           currency?: string | null
           full_name?: string
           household_size?: number | null
+          hsi_band?: Database["public"]["Enums"]["hsi_band"] | null
+          hsi_score?: number | null
           id?: string
           need_type?: Database["public"]["Enums"]["campaign_category"]
           phone?: string | null
+          program_id?: string | null
           requested_amount?: number | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           reviewer_notes?: string | null
           situation?: string
+          sla_due_at?: string | null
           status?: Database["public"]["Enums"]["application_status"]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "applications_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       audit_log: {
         Row: {
@@ -254,6 +277,47 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      case_events: {
+        Row: {
+          actor_id: string
+          application_id: string
+          created_at: string
+          from_stage: Database["public"]["Enums"]["case_stage"] | null
+          id: string
+          metadata: Json | null
+          note: string
+          to_stage: Database["public"]["Enums"]["case_stage"]
+        }
+        Insert: {
+          actor_id: string
+          application_id: string
+          created_at?: string
+          from_stage?: Database["public"]["Enums"]["case_stage"] | null
+          id?: string
+          metadata?: Json | null
+          note: string
+          to_stage: Database["public"]["Enums"]["case_stage"]
+        }
+        Update: {
+          actor_id?: string
+          application_id?: string
+          created_at?: string
+          from_stage?: Database["public"]["Enums"]["case_stage"] | null
+          id?: string
+          metadata?: Json | null
+          note?: string
+          to_stage?: Database["public"]["Enums"]["case_stage"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_events_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       contact_messages: {
         Row: {
@@ -424,6 +488,50 @@ export type Database = {
         }
         Relationships: []
       }
+      hsi_assessments: {
+        Row: {
+          actor_id: string | null
+          answers: Json
+          application_id: string
+          band: Database["public"]["Enums"]["hsi_band"]
+          created_at: string
+          factor_scores: Json
+          id: string
+          notes: string | null
+          score: number
+        }
+        Insert: {
+          actor_id?: string | null
+          answers: Json
+          application_id: string
+          band: Database["public"]["Enums"]["hsi_band"]
+          created_at?: string
+          factor_scores: Json
+          id?: string
+          notes?: string | null
+          score: number
+        }
+        Update: {
+          actor_id?: string | null
+          answers?: Json
+          application_id?: string
+          band?: Database["public"]["Enums"]["hsi_band"]
+          created_at?: string
+          factor_scores?: Json
+          id?: string
+          notes?: string | null
+          score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hsi_assessments_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       newsletter_subscribers: {
         Row: {
           created_at: string
@@ -537,6 +645,51 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      programs: {
+        Row: {
+          category: Database["public"]["Enums"]["campaign_category"]
+          code: string
+          created_at: string
+          currency: string
+          description: string | null
+          id: string
+          is_active: boolean
+          max_grant_amount: number | null
+          name: string
+          sla_days: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          category?: Database["public"]["Enums"]["campaign_category"]
+          code: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          max_grant_amount?: number | null
+          name: string
+          sla_days?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["campaign_category"]
+          code?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          max_grant_amount?: number | null
+          name?: string
+          sla_days?: number
+          sort_order?: number
           updated_at?: string
         }
         Relationships: []
@@ -668,7 +821,21 @@ export type Database = {
         | "active"
         | "completed"
         | "archived"
+      case_stage:
+        | "intake"
+        | "screening"
+        | "field_visit"
+        | "cost_estimate"
+        | "committee_review"
+        | "approved"
+        | "funding"
+        | "execution"
+        | "impact_verification"
+        | "closed"
+        | "rejected"
+        | "on_hold"
       donation_status: "pending" | "succeeded" | "failed" | "refunded"
+      hsi_band: "emergency" | "critical" | "high" | "medium" | "low"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -814,7 +981,22 @@ export const Constants = {
         "completed",
         "archived",
       ],
+      case_stage: [
+        "intake",
+        "screening",
+        "field_visit",
+        "cost_estimate",
+        "committee_review",
+        "approved",
+        "funding",
+        "execution",
+        "impact_verification",
+        "closed",
+        "rejected",
+        "on_hold",
+      ],
       donation_status: ["pending", "succeeded", "failed", "refunded"],
+      hsi_band: ["emergency", "critical", "high", "medium", "low"],
     },
   },
 } as const

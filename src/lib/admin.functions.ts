@@ -69,7 +69,7 @@ export const listAdminApplications = createServerFn({ method: "GET" })
     await assertAdmin(context);
     const { data, error } = await context.supabase
       .from("applications")
-      .select("id, full_name, country, city, need_type, requested_amount, currency, status, situation, created_at")
+      .select("id, full_name, country, city, need_type, requested_amount, currency, status, situation, created_at, hsi_score, hsi_band, case_stage, sla_due_at, program_id, programs(id, name)")
       .order("created_at", { ascending: false })
       .limit(200);
     if (error) throw new Error(error.message);
