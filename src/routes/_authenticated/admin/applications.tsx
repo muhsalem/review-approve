@@ -211,3 +211,156 @@ function Timeline({ decisions, assessments }: { decisions: any[]; assessments: a
     </ol>
   );
 }
+
+function HsiPanel({ applicationId }: { applicationId: string }) {
+  const qc = useQueryClient();
+  const save = useServerFn(saveHsiAssessment);
+  const [open, setOpen] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [notes, setNotes] = useState("");
+
+  const complete = HSI_FACTORS.every((f) => answers[f.key] !== undefined);
+  const preview = complete ? computeHsi(answers) : null;
+
+  const m = useMutation({
+    mutationFn: () => save({ data: { application_id: applicationId, answers, notes: notes || undefined } }),
+    onSuccess: (r: any) => {
+      toast.success(`تم احتساب المؤشر: ${r.score} (${bandInfo(r.band).label})`);
+      setOpen(false);
+      qc.invalidateQueries({ queryKey: ["admin", "applications"] });
+      qc.invalidateQueries({ queryKey: ["case-file", applicationId] });
+    },
+    onError: (e: any) => toast.error(e.message ?? "تعذّر الحفظ"),
+  });
+
+  return (
+    <div className="mb-3">
+      <button onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-1.5 rounded-md border border-input px-3 py-1.5 text-sm hover:bg-accent">
+        <GaugeIcon className="h-3.5 w-3.5" /> {open ? "إغلاق مؤشر الأمن السكني" : "تقييم مؤشر الأمن السكني (HSI)"}
+      </button>
+      {open && (
+        <div className="mt-3 rounded-xl border border-border bg-muted/30 p-3 space-y-3">
+          {HSI_FACTORS.map((f) => (
+            <div key={f.key}>
+              <div className="mb-1 text-xs font-semibold">{f.label} <span className="text-muted-foreground">(وزن {f.weight})</span></div>
+              <select
+                value={answers[f.key] ?? ""}
+                onChange={(e) => setAnswers((s) => ({ ...s, [f.key]: Number(e.target.value) }))}
+                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+              >
+                <option value="" disabled>اختر…</option>
+                {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+          ))}
+          <textarea
+            value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={2000}
+            placeholder="ملاحظات الزيارة الميدانية (اختياري)"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              disabled={!complete || m.isPending}
+              onClick={() => m.mutate()}
+              className="rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              {m.isPending ? "..." : "حفظ التقييم"}
+            </button>
+            {preview && (
+              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${bandInfo(preview.band as HsiBand).className}`}>
+                الدرجة المتوقعة {preview.score} · {bandInfo(preview.band as HsiBand).label} · SLA {bandInfo(preview.band as HsiBand).slaDays} يوم
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StagePanel({ applicationId, current }: { applicationId: string; current: string }) {
+  const qc = useQueryClient();
+  const advance = useServerFn(advanceCaseStage);
+  const caseFileFn = useServerFn(getCaseFile);
+  const [open, setOpen] = useState(false);
+  const [stage, setStage] = useState(current);
+  const [note, setNote] = useState("");
+
+  const caseFile = useQuery({
+    queryKey: ["case-file", applicationId],
+    queryFn: () => caseFileFn({ data: { application_id: applicationId } }),
+    enabled: open,
+  });
+
+  const m = useMutation({
+    mutationFn: () => {
+      if (note.trim().length < 5) throw new Error("التبرير مطلوب (5 أحرف على الأقل)");
+      return advance({ data: { application_id: applicationId, to_stage: stage as any, note: note.trim() } });
+    },
+    onSuccess: () => {
+      toast.success("تم تحديث مرحلة الحالة مع التبرير");
+      setNote("");
+      qc.invalidateQueries({ queryKey: ["admin", "applications"] });
+      qc.invalidateQueries({ queryKey: ["case-file", applicationId] });
+    },
+    onError: (e: any) => toast.error(e.message ?? "خطأ"),
+  });
+
+  return (
+    <div className="mb-3">
+      <button onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-1.5 rounded-md border border-input px-3 py-1.5 text-sm hover:bg-accent">
+        <RouteIcon className="h-3.5 w-3.5" /> {open ? "إغلاق ملف الحالة" : "دورة حياة الحالة"}
+      </button>
+      {open && (
+        <div className="mt-3 rounded-xl border border-border bg-muted/30 p-3 space-y-3">
+          <div className="grid gap-2 md:grid-cols-2">
+            <select value={stage} onChange={(e) => setStage(e.target.value)} className="rounded-lg border border-input bg-background px-3 py-2 text-sm">
+              {CASE_STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+            </select>
+            <input
+              value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000}
+              placeholder="سبب الانتقال للمرحلة (إلزامي)"
+              className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
+            />
+          </div>
+          <button disabled={m.isPending} onClick={() => m.mutate()} className="rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+            {m.isPending ? "..." : "تحديث المرحلة"}
+          </button>
+
+          <div className="pt-2">
+            <div className="text-xs font-bold mb-2">سجل المراحل وتقييمات المؤشر</div>
+            {caseFile.isLoading && <div className="text-xs text-muted-foreground">جارِ التحميل…</div>}
+            {caseFile.data && (
+              <ol className="space-y-2 text-xs">
+                {[
+                  ...caseFile.data.events.map((e: any) => ({ at: e.created_at, kind: "stage" as const, e })),
+                  ...caseFile.data.assessments.map((h: any) => ({ at: h.created_at, kind: "hsi" as const, h })),
+                ]
+                  .sort((x, y) => (x.at < y.at ? 1 : -1))
+                  .map((it, i) => (
+                    <li key={i} className="rounded-lg border border-border bg-background p-2">
+                      <div className="text-[10px] text-muted-foreground">{new Date(it.at).toLocaleString("ar")}</div>
+                      {it.kind === "stage" ? (
+                        <>
+                          <div><b>مرحلة:</b> {it.e.from_stage ? stageLabel(it.e.from_stage) : "—"} → <b>{stageLabel(it.e.to_stage)}</b></div>
+                          <div className="mt-1"><b>السبب:</b> {it.e.note}</div>
+                        </>
+                      ) : (
+                        <>
+                          <div><b>تقييم HSI:</b> {it.h.score} · {bandInfo(it.h.band as HsiBand).label}</div>
+                          {it.h.notes && <div className="mt-1 text-muted-foreground">{it.h.notes}</div>}
+                        </>
+                      )}
+                    </li>
+                  ))}
+                {caseFile.data.events.length === 0 && caseFile.data.assessments.length === 0 && (
+                  <li className="text-muted-foreground">لا سجل بعد.</li>
+                )}
+              </ol>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
