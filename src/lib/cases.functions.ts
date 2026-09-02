@@ -1,0 +1,140 @@
+import { createServerFn } from "@tanstack/react-start";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
+import { computeHsi, bandInfo, HSI_FACTORS } from "@/lib/hsi";
+
+function serverPublic() {
+  const url = process.env.SUPABASE_URL!;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
+  return createClient<Database>(url, key, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) => {
+        const h = new Headers(init?.headers);
+        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+        h.set("apikey", key);
+        return fetch(input, { ...init, headers: h });
+      },
+    },
+  });
+}
+
+async function assertStaff(context: any) {
+  const [admin, reviewer] = await Promise.all([
+    context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+    context.supabase.rpc("has_role", { _user_id: context.userId, _role: "reviewer" }),
+  ]);
+  if (!admin.data && !reviewer.data) throw new Error("Forbidden");
+}
+
+export const listPrograms = createServerFn({ method: "GET" }).handler(async () => {
+  const sb = serverPublic();
+  const { data, error } = await sb
+    .from("programs")
+    .select("id, code, name, description, category, max_grant_amount, currency, sla_days")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+  if (error) return [];
+  return data ?? [];
+});
+
+const hsiSchema = z.object({
+  application_id: z.string().uuid(),
+  answers: z.record(z.string(), z.number().int().min(0).max(4)),
+  notes: z.string().trim().max(2000).optional(),
+});
+
+export const saveHsiAssessment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => hsiSchema.parse(i))
+  .handler(async ({ data, context }) => {
+    await assertStaff(context);
+    const missing = HSI_FACTORS.filter((f) => data.answers[f.key] === undefined);
+    if (missing.length) throw new Error("يجب الإجابة على كل عوامل المؤشر");
+
+    const { score, band, factorScores } = computeHsi(data.answers);
+    const { error, data: row } = await context.supabase
+      .from("hsi_assessments")
+      .insert({
+        application_id: data.application_id,
+        actor_id: context.userId,
+        answers: data.answers,
+        factor_scores: factorScores,
+        score,
+        band,
+        notes: data.notes ?? null,
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+
+    const slaDays = bandInfo(band).slaDays;
+    const due = new Date(Date.now() + slaDays * 86400000).toISOString();
+    const { error: upErr } = await context.supabase
+      .from("applications")
+      .update({ hsi_score: score, hsi_band: band, sla_due_at: due })
+      .eq("id", data.application_id);
+    if (upErr) throw new Error(upErr.message);
+
+    return { id: row.id, score, band, sla_due_at: due };
+  });
+
+const stageSchema = z.object({
+  application_id: z.string().uuid(),
+  to_stage: z.enum([
+    "intake", "screening", "field_visit", "cost_estimate", "committee_review",
+    "approved", "funding", "execution", "impact_verification", "closed", "rejected", "on_hold",
+  ]),
+  note: z.string().trim().min(5, "التبرير مطلوب (5 أحرف على الأقل)").max(2000),
+});
+
+export const advanceCaseStage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => stageSchema.parse(i))
+  .handler(async ({ data, context }) => {
+    await assertStaff(context);
+    const { data: current, error: readErr } = await context.supabase
+      .from("applications")
+      .select("case_stage")
+      .eq("id", data.application_id)
+      .single();
+    if (readErr) throw new Error(readErr.message);
+
+    const { error: upErr } = await context.supabase
+      .from("applications")
+      .update({ case_stage: data.to_stage })
+      .eq("id", data.application_id);
+    if (upErr) throw new Error(upErr.message);
+
+    const { error: evErr } = await context.supabase.from("case_events").insert({
+      application_id: data.application_id,
+      actor_id: context.userId,
+      from_stage: current?.case_stage ?? null,
+      to_stage: data.to_stage,
+      note: data.note,
+    });
+    if (evErr) throw new Error(evErr.message);
+
+    return { ok: true, from: current?.case_stage ?? null, to: data.to_stage };
+  });
+
+export const getCaseFile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ application_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const [events, hsi] = await Promise.all([
+      context.supabase
+        .from("case_events")
+        .select("id, from_stage, to_stage, note, created_at")
+        .eq("application_id", data.application_id)
+        .order("created_at", { ascending: false }),
+      context.supabase
+        .from("hsi_assessments")
+        .select("id, score, band, factor_scores, answers, notes, created_at")
+        .eq("application_id", data.application_id)
+        .order("created_at", { ascending: false }),
+    ]);
+    return { events: events.data ?? [], assessments: hsi.data ?? [] };
+  });
