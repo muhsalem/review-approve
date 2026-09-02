@@ -3,9 +3,12 @@ import { useSuspenseQuery, queryOptions, useMutation, useQueryClient, useQuery }
 import { useServerFn } from "@tanstack/react-start";
 import { toast, Toaster } from "sonner";
 import { useState } from "react";
-import { SparklesIcon, HistoryIcon, ShieldCheckIcon } from "lucide-react";
+import { SparklesIcon, HistoryIcon, ShieldCheckIcon, GaugeIcon, RouteIcon } from "lucide-react";
 import { listAdminApplications, setApplicationStatus, getDecisionHistory } from "@/lib/admin.functions";
 import { triageApplication } from "@/lib/ai-triage.functions";
+import { saveHsiAssessment, advanceCaseStage, getCaseFile } from "@/lib/cases.functions";
+import { HSI_FACTORS, CASE_STAGES, bandInfo, computeHsi, stageLabel, type HsiBand } from "@/lib/hsi";
+
 
 const qo = queryOptions({ queryKey: ["admin", "applications"], queryFn: () => listAdminApplications() });
 
