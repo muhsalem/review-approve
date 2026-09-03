@@ -8,6 +8,7 @@ import { NotificationsBell } from "@/components/notifications-bell";
 const NAV = [
   { to: "/", label: "الرئيسية", icon: HomeIcon },
   { to: "/campaigns", label: "الحملات", icon: HeartHandshakeIcon },
+  { to: "/programs", label: "البرامج", icon: ShieldCheckIcon },
   { to: "/stories", label: "قصص نجاح", icon: SparklesIcon },
   { to: "/zakat", label: "حاسبة الزكاة", icon: HeartHandshakeIcon },
   { to: "/apply", label: "طلب مساعدة", icon: HeartHandshakeIcon },
