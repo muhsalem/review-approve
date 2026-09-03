@@ -16,7 +16,7 @@ export const listMyApplications = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("applications")
-      .select("id, full_name, need_type, status, requested_amount, currency, created_at")
+      .select("id, full_name, need_type, status, requested_amount, currency, created_at, hsi_score, hsi_band, case_stage, sla_due_at, programs(id, name)")
       .eq("applicant_id", context.userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);

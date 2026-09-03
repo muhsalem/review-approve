@@ -5,6 +5,8 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { useSession } from "@/hooks/use-session";
 import { submitApplication } from "@/lib/campaigns.functions";
+import { listPrograms } from "@/lib/cases.functions";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Toaster, toast } from "sonner";
 
@@ -14,6 +16,7 @@ const schema = z.object({
   country: z.string().trim().min(2).max(80),
   city: z.string().trim().max(80).optional().or(z.literal("")),
   household_size: z.coerce.number().int().min(1).max(50).optional(),
+  program_id: z.string().uuid().optional(),
   need_type: z.enum(["build", "renovation", "rent_sponsorship", "disaster_relief", "islamic_finance", "other"]),
   requested_amount: z.coerce.number().min(0).max(10_000_000).optional(),
   situation: z.string().trim().min(20, "الرجاء تفصيل الحالة بما لا يقل عن 20 حرفاً").max(4000),
@@ -35,6 +38,7 @@ function ApplyPage() {
   const { user, loading } = useSession();
   const navigate = useNavigate();
   const submit = useServerFn(submitApplication);
+  const { data: programs = [] } = useQuery({ queryKey: ["programs"], queryFn: () => listPrograms() });
   const [busy, setBusy] = useState(false);
 
   if (loading) return null;
@@ -61,12 +65,13 @@ function ApplyPage() {
         country: fd.get("country"),
         city: fd.get("city") || undefined,
         household_size: fd.get("household_size") ? Number(fd.get("household_size")) : undefined,
+        program_id: fd.get("program_id") || undefined,
         need_type: fd.get("need_type"),
         requested_amount: fd.get("requested_amount") ? Number(fd.get("requested_amount")) : undefined,
         situation: fd.get("situation"),
       };
       const parsed = schema.parse(raw);
-      const payload = { ...parsed, phone: parsed.phone || undefined, city: parsed.city || undefined };
+      const payload = { ...parsed, phone: parsed.phone || undefined, city: parsed.city || undefined, program_id: parsed.program_id || undefined };
       await submit({ data: payload });
       toast.success("تم استلام طلبك. سيتواصل معك فريق المراجعة.");
       navigate({ to: "/dashboard" });
@@ -101,6 +106,18 @@ function ApplyPage() {
             </select>
           </label>
         </Row>
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">البرنامج المناسب (اختياري)</span>
+          <select name="program_id" className="w-full rounded-lg border border-input bg-background px-3 py-2">
+            <option value="">لا أعرف — حدّده فريق المراجعة</option>
+            {programs.map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs text-muted-foreground">
+            استعرض <Link to="/programs" className="text-primary underline">تفاصيل البرامج</Link> قبل الاختيار.
+          </span>
+        </label>
         <Field name="requested_amount" label="المبلغ المطلوب (USD، اختياري)" type="number" />
         <label className="block">
           <span className="mb-1 block text-sm font-medium">اشرح حالتك</span>

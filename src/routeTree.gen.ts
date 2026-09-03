@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZakatRouteImport } from './routes/zakat'
 import { Route as TransparencyRouteImport } from './routes/transparency'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as ProgramsRouteImport } from './routes/programs'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -42,6 +43,11 @@ const TransparencyRoute = TransparencyRouteImport.update({
 const StoriesRoute = StoriesRouteImport.update({
   id: '/stories',
   path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgramsRoute = ProgramsRouteImport.update({
+  id: '/programs',
+  path: '/programs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PartnersRoute = PartnersRouteImport.update({
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/partners': typeof PartnersRoute
+  '/programs': typeof ProgramsRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/zakat': typeof ZakatRoute
@@ -156,6 +163,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/partners': typeof PartnersRoute
+  '/programs': typeof ProgramsRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/zakat': typeof ZakatRoute
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/partners': typeof PartnersRoute
+  '/programs': typeof ProgramsRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/zakat': typeof ZakatRoute
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/partners'
+    | '/programs'
     | '/stories'
     | '/transparency'
     | '/zakat'
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/partners'
+    | '/programs'
     | '/stories'
     | '/transparency'
     | '/zakat'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/partners'
+    | '/programs'
     | '/stories'
     | '/transparency'
     | '/zakat'
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
   PartnersRoute: typeof PartnersRoute
+  ProgramsRoute: typeof ProgramsRoute
   StoriesRoute: typeof StoriesRoute
   TransparencyRoute: typeof TransparencyRoute
   ZakatRoute: typeof ZakatRoute
@@ -287,6 +300,13 @@ declare module '@tanstack/react-router' {
       path: '/stories'
       fullPath: '/stories'
       preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/programs': {
+      id: '/programs'
+      path: '/programs'
+      fullPath: '/programs'
+      preLoaderRoute: typeof ProgramsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/partners': {
@@ -456,6 +476,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
   PartnersRoute: PartnersRoute,
+  ProgramsRoute: ProgramsRoute,
   StoriesRoute: StoriesRoute,
   TransparencyRoute: TransparencyRoute,
   ZakatRoute: ZakatRoute,
