@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { useSession } from "@/hooks/use-session";
 import { listMyApplications, listMyDonations, getMyRoles } from "@/lib/admin.functions";
 import { ShieldIcon } from "lucide-react";
+import { bandInfo, stageLabel, type HsiBand } from "@/lib/hsi";
 
 const rolesQO = queryOptions({ queryKey: ["me", "roles"], queryFn: () => getMyRoles() });
 const appsQO = queryOptions({ queryKey: ["me", "applications"], queryFn: () => listMyApplications() });
@@ -114,12 +115,37 @@ function Dashboard() {
           ) : (
             <ul className="space-y-2">
               {apps.map((a) => (
-                <li key={a.id} className="rounded-xl border border-border bg-card p-4 flex justify-between items-center">
-                  <div>
-                    <div className="font-medium">{a.need_type} — {a.full_name}</div>
-                    <div className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleDateString("ar")}</div>
+                <li key={a.id} className="rounded-xl border border-border bg-card p-4">
+                  <div className="flex flex-wrap justify-between items-start gap-3">
+                    <div>
+                      <div className="font-medium">{a.need_type} — {a.full_name}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {new Date(a.created_at).toLocaleDateString("ar")}
+                        {a.programs?.name ? ` · ${a.programs.name}` : ""}
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{a.status}</span>
                   </div>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{a.status}</span>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full bg-accent px-2 py-0.5 font-medium">
+                      المرحلة: {stageLabel(a.case_stage ?? "intake")}
+                    </span>
+                    {a.hsi_band ? (
+                      <span className={`rounded-full px-2 py-0.5 font-medium ${bandInfo(a.hsi_band as HsiBand).className}`}>
+                        أولوية {bandInfo(a.hsi_band as HsiBand).label}
+                        {a.hsi_score != null ? ` · ${a.hsi_score}` : ""}
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
+                        بانتظار تقييم مؤشر الأمن السكني
+                      </span>
+                    )}
+                    {a.sla_due_at && (
+                      <span className="text-muted-foreground">
+                        موعد الاستجابة المستهدف: {new Date(a.sla_due_at).toLocaleDateString("ar")}
+                      </span>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
