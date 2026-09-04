@@ -138,3 +138,57 @@ export const getCaseFile = createServerFn({ method: "POST" })
     ]);
     return { events: events.data ?? [], assessments: hsi.data ?? [] };
   });
+
+// ===== تقديم الطلب مع استبيان مؤشر الأمن السكني (من المستفيد نفسه) =====
+const applyWithHsiSchema = z.object({
+  full_name: z.string().trim().min(2, "الاسم قصير جداً").max(120),
+  phone: z.string().trim().max(30).optional(),
+  country: z.string().trim().min(2).max(80),
+  city: z.string().trim().max(80).optional(),
+  household_size: z.number().int().min(1).max(50).optional(),
+  need_type: z.enum(["build", "renovation", "rent_sponsorship", "disaster_relief", "islamic_finance", "other"]),
+  program_id: z.string().uuid().optional(),
+  requested_amount: z.number().min(0).max(10_000_000).optional(),
+  situation: z.string().trim().min(20, "الرجاء تفصيل الحالة بما لا يقل عن 20 حرفاً").max(4000),
+  hsi_answers: z.record(z.string(), z.number().int().min(0).max(4)),
+});
+
+export const submitApplicationWithHsi = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => applyWithHsiSchema.parse(i))
+  .handler(async ({ data, context }) => {
+    const { hsi_answers, ...application } = data;
+    const missing = HSI_FACTORS.filter((f) => hsi_answers[f.key] === undefined);
+    if (missing.length) throw new Error("يجب الإجابة على كل أسئلة مؤشر الأمن السكني");
+
+    const { score, band, factorScores } = computeHsi(hsi_answers);
+    const slaDays = bandInfo(band).slaDays;
+    const sla_due_at = new Date(Date.now() + slaDays * 86400000).toISOString();
+
+    const { data: row, error } = await context.supabase
+      .from("applications")
+      .insert({
+        ...application,
+        applicant_id: context.userId,
+        hsi_score: score,
+        hsi_band: band,
+        sla_due_at,
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+
+    const { error: hsiErr } = await context.supabase.from("hsi_assessments").insert({
+      application_id: row.id,
+      actor_id: context.userId,
+      answers: hsi_answers,
+      factor_scores: factorScores,
+      score,
+      band,
+      notes: "تقييم ذاتي مقدَّم من صاحب الطلب عبر نموذج التقديم",
+    });
+    if (hsiErr) throw new Error(hsiErr.message);
+
+    return { id: row.id, score, band, sla_due_at };
+  });
+
