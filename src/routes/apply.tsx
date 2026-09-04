@@ -1,20 +1,20 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { z } from "zod";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { useSession } from "@/hooks/use-session";
-import { submitApplication } from "@/lib/campaigns.functions";
-import { listPrograms } from "@/lib/cases.functions";
+import { listPrograms, submitApplicationWithHsi } from "@/lib/cases.functions";
+import { HSI_FACTORS, computeHsi, bandInfo } from "@/lib/hsi";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Toaster, toast } from "sonner";
 
 const schema = z.object({
   full_name: z.string().trim().min(2, "الاسم قصير جداً").max(120),
-  phone: z.string().trim().max(30).optional().or(z.literal("")),
-  country: z.string().trim().min(2).max(80),
-  city: z.string().trim().max(80).optional().or(z.literal("")),
+  phone: z.string().trim().max(30).optional(),
+  country: z.string().trim().min(2, "الدولة مطلوبة").max(80),
+  city: z.string().trim().max(80).optional(),
   household_size: z.coerce.number().int().min(1).max(50).optional(),
   program_id: z.string().uuid().optional(),
   need_type: z.enum(["build", "renovation", "rent_sponsorship", "disaster_relief", "islamic_finance", "other"]),
@@ -22,13 +22,24 @@ const schema = z.object({
   situation: z.string().trim().min(20, "الرجاء تفصيل الحالة بما لا يقل عن 20 حرفاً").max(4000),
 });
 
+const CATEGORY_LABELS: Record<string, string> = {
+  build: "بناء منزل",
+  renovation: "ترميم",
+  rent_sponsorship: "كفالة إيجار",
+  disaster_relief: "إغاثة كارثة",
+  islamic_finance: "تمويل إسلامي",
+  other: "أخرى",
+};
+
 export const Route = createFileRoute("/apply")({
   head: () => ({
     meta: [
-      { title: "طلب مساعدة — سَكَن كريم" },
-      { name: "description", content: "قدّم طلبك للحصول على مساعدة سكنية موثّقة." },
-      { property: "og:title", content: "طلب مساعدة — سَكَن كريم" },
-      { property: "og:description", content: "بيانات محمية بسياسات وصول صارمة. المراجعة من فريق مؤهل." },
+      { title: "طلب مساعدة سكنية — سَكَن كريم" },
+      { name: "description", content: "نموذج طلب مساعدة متكامل يشمل شروط البرنامج واستبيان مؤشر الأمن السكني، ويصل مباشرة لفريق المراجعة." },
+      { property: "og:title", content: "طلب مساعدة سكنية — سَكَن كريم" },
+      { property: "og:description", content: "قدّم طلبك مع استبيان مؤشر الأمن السكني ليُصنَّف حسب الأولوية." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ApplyPage,
@@ -37,9 +48,19 @@ export const Route = createFileRoute("/apply")({
 function ApplyPage() {
   const { user, loading } = useSession();
   const navigate = useNavigate();
-  const submit = useServerFn(submitApplication);
+  const submit = useServerFn(submitApplicationWithHsi);
   const { data: programs = [] } = useQuery({ queryKey: ["programs"], queryFn: () => listPrograms() });
   const [busy, setBusy] = useState(false);
+  const [programId, setProgramId] = useState("");
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+
+  const selectedProgram = useMemo(
+    () => programs.find((p) => p.id === programId),
+    [programs, programId],
+  );
+  const answered = HSI_FACTORS.filter((f) => answers[f.key] !== undefined).length;
+  const complete = answered === HSI_FACTORS.length;
+  const preview = complete ? computeHsi(answers) : null;
 
   if (loading) return null;
   if (!user) {
@@ -56,6 +77,10 @@ function ApplyPage() {
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!complete) {
+      toast.error("يجب الإجابة على كل أسئلة مؤشر الأمن السكني");
+      return;
+    }
     setBusy(true);
     try {
       const fd = new FormData(e.currentTarget);
@@ -71,9 +96,16 @@ function ApplyPage() {
         situation: fd.get("situation"),
       };
       const parsed = schema.parse(raw);
-      const payload = { ...parsed, phone: parsed.phone || undefined, city: parsed.city || undefined, program_id: parsed.program_id || undefined };
-      await submit({ data: payload });
-      toast.success("تم استلام طلبك. سيتواصل معك فريق المراجعة.");
+      await submit({
+        data: {
+          ...parsed,
+          phone: parsed.phone || undefined,
+          city: parsed.city || undefined,
+          program_id: parsed.program_id || undefined,
+          hsi_answers: answers,
+        },
+      });
+      toast.success("تم إرسال طلبك واستبيان المؤشر إلى فريق المراجعة.");
       navigate({ to: "/dashboard" });
     } catch (err: any) {
       toast.error(err.errors?.[0]?.message ?? err.message ?? "خطأ في الإرسال");
@@ -85,51 +117,174 @@ function ApplyPage() {
   return (
     <PageShell>
       <Toaster richColors position="top-center" />
-      <h1 className="text-3xl font-black text-primary mb-2">طلب مساعدة</h1>
+      <h1 className="text-3xl font-black text-primary mb-2">طلب مساعدة سكنية</h1>
       <p className="text-sm text-muted-foreground mb-6">
-        بياناتك محمية — فقط أنت وفريق المراجعة يمكنهم الاطلاع عليها.
+        النموذج من ثلاث خطوات: اختيار البرنامج وقراءة شروطه، بياناتك الأساسية، ثم استبيان مؤشر الأمن السكني.
+        عند الإرسال يصل الطلب والتقييم تلقائياً إلى لوحة فريق المراجعة.
       </p>
-      <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
-        <Row><Field name="full_name" label="الاسم الكامل" required /><Field name="phone" label="هاتف للتواصل (اختياري)" /></Row>
-        <Row><Field name="country" label="الدولة" required /><Field name="city" label="المدينة (اختياري)" /></Row>
-        <Row>
-          <Field name="household_size" label="عدد أفراد الأسرة" type="number" />
+
+      <form onSubmit={onSubmit} className="space-y-6">
+        {/* الخطوة 1 — البرنامج وشروطه */}
+        <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] space-y-4">
+          <StepTitle n={1} title="اختيار البرنامج وشروطه" />
           <label className="block">
-            <span className="mb-1 block text-sm font-medium">نوع الاحتياج</span>
-            <select name="need_type" required className="w-full rounded-lg border border-input bg-background px-3 py-2">
-              <option value="build">بناء منزل</option>
-              <option value="renovation">ترميم</option>
-              <option value="rent_sponsorship">كفالة إيجار</option>
-              <option value="disaster_relief">إغاثة كارثة</option>
-              <option value="islamic_finance">تمويل إسلامي</option>
-              <option value="other">أخرى</option>
+            <span className="mb-1 block text-sm font-medium">البرنامج المطلوب</span>
+            <select
+              name="program_id"
+              value={programId}
+              onChange={(e) => setProgramId(e.target.value)}
+              className="w-full rounded-lg border border-input bg-background px-3 py-2"
+            >
+              <option value="">لا أعرف — يحدّده فريق المراجعة</option>
+              {programs.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
             </select>
+            <span className="mt-1 block text-xs text-muted-foreground">
+              يمكنك استعراض <Link to="/programs" className="text-primary underline">تفاصيل كل البرامج</Link>.
+            </span>
           </label>
-        </Row>
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium">البرنامج المناسب (اختياري)</span>
-          <select name="program_id" className="w-full rounded-lg border border-input bg-background px-3 py-2">
-            <option value="">لا أعرف — حدّده فريق المراجعة</option>
-            {programs.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
+
+          {selectedProgram ? (
+            <div className="rounded-xl border border-primary/25 bg-primary/5 p-4 space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-bold text-primary">{selectedProgram.name}</h3>
+                <span className="rounded-full bg-background px-2 py-0.5 text-xs text-muted-foreground">
+                  رمز البرنامج: {selectedProgram.code}
+                </span>
+              </div>
+              {selectedProgram.description && (
+                <p className="text-sm leading-relaxed text-muted-foreground">{selectedProgram.description}</p>
+              )}
+              <dl className="grid gap-3 sm:grid-cols-3 text-sm">
+                <Term label="نوع الاحتياج المشمول" value={CATEGORY_LABELS[selectedProgram.category] ?? selectedProgram.category} />
+                <Term
+                  label="الحد الأقصى للمنحة"
+                  value={
+                    selectedProgram.max_grant_amount
+                      ? `${Number(selectedProgram.max_grant_amount).toLocaleString("ar-EG")} ${selectedProgram.currency}`
+                      : "يُحدَّد حسب دراسة الحالة"
+                  }
+                />
+                <Term label="مدة المراجعة المستهدفة" value={`${selectedProgram.sla_days} يوماً`} />
+              </dl>
+              <div>
+                <p className="mb-1 text-sm font-semibold">شروط التقديم على هذا البرنامج</p>
+                <ul className="list-disc space-y-1 pe-5 text-sm text-muted-foreground">
+                  <li>أن يكون الاحتياج ضمن فئة «{CATEGORY_LABELS[selectedProgram.category] ?? selectedProgram.category}».</li>
+                  <li>تعبئة استبيان مؤشر الأمن السكني كاملاً بإجابات صحيحة ومطابقة للواقع.</li>
+                  <li>الموافقة على زيارة ميدانية للتحقق من الحالة قبل اعتماد أي دعم.</li>
+                  <li>ألّا يتجاوز المبلغ المطلوب الحد الأقصى للبرنامج، وأي زيادة تحتاج قرار لجنة.</li>
+                  <li>الطلب المكرر أو غير الصحيح البيانات يُرفض ويُسجَّل في سجل القرارات.</li>
+                  <li>الأولوية تُمنح حسب درجة المؤشر لا حسب ترتيب التقديم.</li>
+                </ul>
+              </div>
+            </div>
+          ) : (
+            <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+              اختر برنامجاً لعرض شروطه والحد الأقصى للمنحة ومدة المراجعة، أو اتركه للفريق ليحدّد البرنامج الأنسب.
+            </p>
+          )}
+        </section>
+
+        {/* الخطوة 2 — البيانات */}
+        <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] space-y-4">
+          <StepTitle n={2} title="بيانات مقدّم الطلب" />
+          <p className="text-xs text-muted-foreground">بياناتك محمية — فقط أنت وفريق المراجعة يمكنهم الاطلاع عليها.</p>
+          <Row><Field name="full_name" label="الاسم الكامل" required /><Field name="phone" label="هاتف للتواصل (اختياري)" /></Row>
+          <Row><Field name="country" label="الدولة" required /><Field name="city" label="المدينة (اختياري)" /></Row>
+          <Row>
+            <Field name="household_size" label="عدد أفراد الأسرة" type="number" />
+            <label className="block">
+              <span className="mb-1 block text-sm font-medium">نوع الاحتياج</span>
+              <select name="need_type" required defaultValue="renovation" className="w-full rounded-lg border border-input bg-background px-3 py-2">
+                {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>{v}</option>
+                ))}
+              </select>
+            </label>
+          </Row>
+          <Field name="requested_amount" label="المبلغ المطلوب (USD، اختياري)" type="number" />
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium">اشرح حالتك</span>
+            <textarea name="situation" required minLength={20} maxLength={4000} rows={6}
+              className="w-full rounded-lg border border-input bg-background px-3 py-2" />
+          </label>
+        </section>
+
+        {/* الخطوة 3 — استبيان HSI */}
+        <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] space-y-4">
+          <StepTitle n={3} title="استبيان مؤشر الأمن السكني" />
+          <p className="text-xs text-muted-foreground">
+            اختر الوصف الأقرب لواقعك في كل عامل. تُحتسب درجة أولية تلقائياً وتُراجَع لاحقاً من فريق المراجعة ميدانياً.
+            الإجابات غير الصحيحة سبب كافٍ لرفض الطلب.
+          </p>
+          <div className="text-xs font-medium text-muted-foreground">
+            تمت الإجابة على {answered} من {HSI_FACTORS.length} عوامل
+          </div>
+
+          <div className="space-y-4">
+            {HSI_FACTORS.map((f) => (
+              <fieldset key={f.key} className="rounded-xl border border-border p-4">
+                <legend className="px-1 text-sm font-semibold">
+                  {f.label} <span className="text-xs font-normal text-muted-foreground">(وزن {f.weight}%)</span>
+                </legend>
+                <div className="mt-2 space-y-1.5">
+                  {f.options.map((o) => (
+                    <label key={o.value} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-muted/60">
+                      <input
+                        type="radio"
+                        name={`hsi_${f.key}`}
+                        value={o.value}
+                        checked={answers[f.key] === o.value}
+                        onChange={() => setAnswers((prev) => ({ ...prev, [f.key]: o.value }))}
+                        className="accent-[hsl(var(--primary))]"
+                      />
+                      <span>{o.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             ))}
-          </select>
-          <span className="mt-1 block text-xs text-muted-foreground">
-            استعرض <Link to="/programs" className="text-primary underline">تفاصيل البرامج</Link> قبل الاختيار.
-          </span>
-        </label>
-        <Field name="requested_amount" label="المبلغ المطلوب (USD، اختياري)" type="number" />
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium">اشرح حالتك</span>
-          <textarea name="situation" required minLength={20} maxLength={4000} rows={6}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2" />
-        </label>
-        <button disabled={busy} type="submit"
-          className="w-full rounded-lg bg-primary py-2.5 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
-          {busy ? "جارِ الإرسال..." : "إرسال الطلب"}
+          </div>
+
+          {preview && (
+            <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm">
+              <span className="font-semibold">الدرجة الأولية: {preview.score} / 100</span>
+              <span className={`ms-2 rounded-full px-2 py-0.5 text-xs font-semibold ${bandInfo(preview.band).className}`}>
+                {bandInfo(preview.band).label}
+              </span>
+              <p className="mt-1 text-xs text-muted-foreground">
+                مدة المراجعة المستهدفة لهذه الفئة: {bandInfo(preview.band).slaDays} أيام. الدرجة أولية وقابلة للتعديل بعد التحقق.
+              </p>
+            </div>
+          )}
+        </section>
+
+        <button disabled={busy || !complete} type="submit"
+          className="w-full rounded-lg bg-primary py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
+          {busy ? "جارِ الإرسال..." : "إرسال الطلب إلى فريق المراجعة"}
         </button>
       </form>
     </PageShell>
+  );
+}
+
+function StepTitle({ n, title }: { n: number; title: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{n}</span>
+      <h2 className="text-lg font-bold">{title}</h2>
+    </div>
+  );
+}
+
+function Term({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg bg-background p-3">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 font-semibold">{value}</dd>
+    </div>
   );
 }
 
