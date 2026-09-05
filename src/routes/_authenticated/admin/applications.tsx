@@ -18,8 +18,64 @@ export const Route = createFileRoute("/_authenticated/admin/applications")({
   component: AdminApps,
 });
 
+const NEED_TYPES = [
+  { key: "build", label: "بناء" },
+  { key: "renovation", label: "ترميم" },
+  { key: "rent_sponsorship", label: "كفالة إيجار" },
+  { key: "disaster_relief", label: "إغاثة/أثاث طارئ" },
+  { key: "islamic_finance", label: "تمويل إسلامي" },
+  { key: "other", label: "أخرى" },
+];
+
+const BANDS: HsiBand[] = ["emergency", "critical", "high", "medium", "low"];
+
+function toCsv(rows: any[]) {
+  const cols: Array<[string, string]> = [
+    ["id", "المعرّف"], ["full_name", "الاسم"], ["country", "الدولة"], ["city", "المدينة"],
+    ["need_type", "نوع الطلب"], ["program", "البرنامج"], ["requested_amount", "المبلغ"],
+    ["currency", "العملة"], ["status", "الحالة"], ["case_stage", "مرحلة الحالة"],
+    ["hsi_score", "درجة HSI"], ["hsi_band", "تصنيف HSI"], ["sla_due_at", "استحقاق SLA"],
+    ["created_at", "تاريخ الطلب"],
+  ];
+  const esc = (v: any) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [cols.map((c) => esc(c[1])).join(",")];
+  for (const r of rows) {
+    lines.push(cols.map(([k]) => esc(k === "program" ? r.programs?.name : r[k])).join(","));
+  }
+  return "\uFEFF" + lines.join("\n");
+}
+
 function AdminApps() {
   const { data } = useSuspenseQuery(qo);
+  const programsFn = useServerFn(listPrograms);
+  const programsQ = useQuery({ queryKey: ["programs"], queryFn: () => programsFn() });
+  const [program, setProgram] = useState("");
+  const [stage, setStage] = useState("");
+  const [band, setBand] = useState("");
+  const [need, setNeed] = useState("");
+  const [minScore, setMinScore] = useState("");
+
+  const rows = (data as any[]).filter((a) => {
+    if (program && a.program_id !== program) return false;
+    if (stage && (a.case_stage ?? "intake") !== stage) return false;
+    if (band && a.hsi_band !== band) return false;
+    if (need && a.need_type !== need) return false;
+    if (minScore && Number(a.hsi_score ?? 0) < Number(minScore)) return false;
+    return true;
+  });
+
+  const exportCsv = () => {
+    const blob = new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `applications-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const reset = () => { setProgram(""); setStage(""); setBand(""); setNeed(""); setMinScore(""); };
+
   return (
     <div>
       <Toaster richColors position="top-center" />
@@ -27,10 +83,47 @@ function AdminApps() {
       <p className="text-sm text-muted-foreground mb-4">
         كل قرار يتطلب تبريراً مكتوباً (≥ 5 أحرف) يُحفظ في سجل التدقيق. تقييمات الذكاء الاصطناعي تُخزَّن كاملةً مع النموذج والمُدخل والمخرج للرجوع إليها لاحقاً.
       </p>
-      {data.length === 0 ? (
-        <p className="text-muted-foreground">لا توجد طلبات.</p>
+
+      <div className="mb-4 rounded-2xl border border-border bg-card p-4">
+        <div className="mb-3 flex items-center gap-2 text-sm font-bold">
+          <FilterIcon className="h-4 w-4" /> فلترة الحالات
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          <select value={program} onChange={(e) => setProgram(e.target.value)} className="rounded-lg border border-input bg-background px-3 py-2 text-sm">
+            <option value="">كل البرامج</option>
+            {(programsQ.data ?? []).map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+          <select value={stage} onChange={(e) => setStage(e.target.value)} className="rounded-lg border border-input bg-background px-3 py-2 text-sm">
+            <option value="">كل المراحل</option>
+            {CASE_STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+          </select>
+          <select value={band} onChange={(e) => setBand(e.target.value)} className="rounded-lg border border-input bg-background px-3 py-2 text-sm">
+            <option value="">كل تصنيفات HSI</option>
+            {BANDS.map((b) => <option key={b} value={b}>{bandInfo(b).label}</option>)}
+          </select>
+          <select value={need} onChange={(e) => setNeed(e.target.value)} className="rounded-lg border border-input bg-background px-3 py-2 text-sm">
+            <option value="">كل أنواع الطلب</option>
+            {NEED_TYPES.map((n) => <option key={n.key} value={n.key}>{n.label}</option>)}
+          </select>
+          <input
+            type="number" min={0} max={100} value={minScore} onChange={(e) => setMinScore(e.target.value)}
+            placeholder="أدنى درجة HSI"
+            className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
+          />
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">النتائج: {rows.length} من {data.length}</span>
+          <button onClick={reset} className="rounded-md border border-input px-3 py-1.5 text-sm hover:bg-accent">إعادة ضبط</button>
+          <button onClick={exportCsv} disabled={rows.length === 0} className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+            <DownloadIcon className="h-3.5 w-3.5" /> تصدير CSV
+          </button>
+        </div>
+      </div>
+
+      {rows.length === 0 ? (
+        <p className="text-muted-foreground">لا توجد طلبات مطابقة.</p>
       ) : (
-        <ul className="space-y-3">{data.map((a) => <Row key={a.id} a={a} />)}</ul>
+        <ul className="space-y-3">{rows.map((a) => <Row key={a.id} a={a} />)}</ul>
       )}
     </div>
   );
