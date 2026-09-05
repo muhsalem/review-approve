@@ -10,6 +10,7 @@ const NAV = [
   { to: "/campaigns", label: "الحملات", icon: HeartHandshakeIcon },
   { to: "/programs", label: "البرامج", icon: ShieldCheckIcon },
   { to: "/stories", label: "قصص نجاح", icon: SparklesIcon },
+  { to: "/donate", label: "تبرّع", icon: HeartHandshakeIcon },
   { to: "/zakat", label: "حاسبة الزكاة", icon: HeartHandshakeIcon },
   { to: "/apply", label: "طلب مساعدة", icon: HeartHandshakeIcon },
   { to: "/transparency", label: "الشفافية", icon: ShieldCheckIcon },
