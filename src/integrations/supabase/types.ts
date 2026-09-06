@@ -405,6 +405,7 @@ export type Database = {
       donations: {
         Row: {
           amount: number
+          application_id: string | null
           campaign_id: string | null
           created_at: string
           currency: string
@@ -416,9 +417,11 @@ export type Database = {
           provider: string
           provider_payment_id: string | null
           status: Database["public"]["Enums"]["donation_status"]
+          subprogram: string | null
         }
         Insert: {
           amount: number
+          application_id?: string | null
           campaign_id?: string | null
           created_at?: string
           currency?: string
@@ -430,9 +433,11 @@ export type Database = {
           provider?: string
           provider_payment_id?: string | null
           status?: Database["public"]["Enums"]["donation_status"]
+          subprogram?: string | null
         }
         Update: {
           amount?: number
+          application_id?: string | null
           campaign_id?: string | null
           created_at?: string
           currency?: string
@@ -444,8 +449,16 @@ export type Database = {
           provider?: string
           provider_payment_id?: string | null
           status?: Database["public"]["Enums"]["donation_status"]
+          subprogram?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "donations_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "donations_campaign_id_fkey"
             columns: ["campaign_id"]
@@ -484,6 +497,66 @@ export type Database = {
           is_visible?: boolean
           question?: string
           sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      housing_vacancies: {
+        Row: {
+          area_sqm: number | null
+          available_from: string | null
+          city: string | null
+          contact_phone: string | null
+          created_at: string
+          currency: string
+          governorate: string
+          id: string
+          monthly_rent: number | null
+          notes: string | null
+          offer_type: Database["public"]["Enums"]["vacancy_offer"]
+          owner_id: string
+          rooms: number
+          status: Database["public"]["Enums"]["vacancy_status"]
+          unit_condition: string | null
+          unit_type: string
+          updated_at: string
+        }
+        Insert: {
+          area_sqm?: number | null
+          available_from?: string | null
+          city?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          currency?: string
+          governorate: string
+          id?: string
+          monthly_rent?: number | null
+          notes?: string | null
+          offer_type?: Database["public"]["Enums"]["vacancy_offer"]
+          owner_id: string
+          rooms?: number
+          status?: Database["public"]["Enums"]["vacancy_status"]
+          unit_condition?: string | null
+          unit_type: string
+          updated_at?: string
+        }
+        Update: {
+          area_sqm?: number | null
+          available_from?: string | null
+          city?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          currency?: string
+          governorate?: string
+          id?: string
+          monthly_rent?: number | null
+          notes?: string | null
+          offer_type?: Database["public"]["Enums"]["vacancy_offer"]
+          owner_id?: string
+          rooms?: number
+          status?: Database["public"]["Enums"]["vacancy_status"]
+          unit_condition?: string | null
+          unit_type?: string
           updated_at?: string
         }
         Relationships: []
@@ -794,6 +867,51 @@ export type Database = {
           },
         ]
       }
+      public_vacancy_feed: {
+        Row: {
+          area_sqm: number | null
+          available_from: string | null
+          city: string | null
+          created_at: string | null
+          currency: string | null
+          governorate: string | null
+          id: string | null
+          monthly_rent: number | null
+          offer_type: Database["public"]["Enums"]["vacancy_offer"] | null
+          rooms: number | null
+          unit_condition: string | null
+          unit_type: string | null
+        }
+        Insert: {
+          area_sqm?: number | null
+          available_from?: string | null
+          city?: string | null
+          created_at?: string | null
+          currency?: string | null
+          governorate?: string | null
+          id?: string | null
+          monthly_rent?: number | null
+          offer_type?: Database["public"]["Enums"]["vacancy_offer"] | null
+          rooms?: number | null
+          unit_condition?: string | null
+          unit_type?: string | null
+        }
+        Update: {
+          area_sqm?: number | null
+          available_from?: string | null
+          city?: string | null
+          created_at?: string | null
+          currency?: string | null
+          governorate?: string | null
+          id?: string | null
+          monthly_rent?: number | null
+          offer_type?: Database["public"]["Enums"]["vacancy_offer"] | null
+          rooms?: number | null
+          unit_condition?: string | null
+          unit_type?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
@@ -802,6 +920,17 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      housing_need_by_region: {
+        Args: never
+        Returns: {
+          avg_hsi: number
+          emergency_cases: number
+          families: number
+          governorate: string
+          top_need: string
+          vacancies: number
+        }[]
       }
     }
     Enums: {
@@ -836,6 +965,13 @@ export type Database = {
         | "on_hold"
       donation_status: "pending" | "succeeded" | "failed" | "refunded"
       hsi_band: "emergency" | "critical" | "high" | "medium" | "low"
+      vacancy_offer:
+        | "free"
+        | "subsidized"
+        | "social_rent"
+        | "temporary"
+        | "shared"
+      vacancy_status: "pending" | "approved" | "matched" | "withdrawn"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -997,6 +1133,14 @@ export const Constants = {
       ],
       donation_status: ["pending", "succeeded", "failed", "refunded"],
       hsi_band: ["emergency", "critical", "high", "medium", "low"],
+      vacancy_offer: [
+        "free",
+        "subsidized",
+        "social_rent",
+        "temporary",
+        "shared",
+      ],
+      vacancy_status: ["pending", "approved", "matched", "withdrawn"],
     },
   },
 } as const
