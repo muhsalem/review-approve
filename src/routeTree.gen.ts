@@ -15,6 +15,7 @@ import { Route as TransparencyRouteImport } from './routes/transparency'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as ProgramsRouteImport } from './routes/programs'
 import { Route as PartnersRouteImport } from './routes/partners'
+import { Route as MapRouteImport } from './routes/map'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DonateRouteImport } from './routes/donate'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -60,6 +61,11 @@ const ProgramsRoute = ProgramsRouteImport.update({
 const PartnersRoute = PartnersRouteImport.update({
   id: '/partners',
   path: '/partners',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
+  '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
   '/programs': typeof ProgramsRoute
   '/stories': typeof StoriesRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
+  '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
   '/programs': typeof ProgramsRoute
   '/stories': typeof StoriesRoute
@@ -201,6 +209,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
+  '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
   '/programs': typeof ProgramsRoute
   '/stories': typeof StoriesRoute
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/donate'
     | '/faq'
+    | '/map'
     | '/partners'
     | '/programs'
     | '/stories'
@@ -249,6 +259,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/donate'
     | '/faq'
+    | '/map'
     | '/partners'
     | '/programs'
     | '/stories'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/donate'
     | '/faq'
+    | '/map'
     | '/partners'
     | '/programs'
     | '/stories'
@@ -297,6 +309,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DonateRoute: typeof DonateRoute
   FaqRoute: typeof FaqRoute
+  MapRoute: typeof MapRoute
   PartnersRoute: typeof PartnersRoute
   ProgramsRoute: typeof ProgramsRoute
   StoriesRoute: typeof StoriesRoute
@@ -347,6 +360,13 @@ declare module '@tanstack/react-router' {
       path: '/partners'
       fullPath: '/partners'
       preLoaderRoute: typeof PartnersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -516,6 +536,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DonateRoute: DonateRoute,
   FaqRoute: FaqRoute,
+  MapRoute: MapRoute,
   PartnersRoute: PartnersRoute,
   ProgramsRoute: ProgramsRoute,
   StoriesRoute: StoriesRoute,
