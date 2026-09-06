@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZakatRouteImport } from './routes/zakat'
+import { Route as VacanciesRouteImport } from './routes/vacancies'
 import { Route as TransparencyRouteImport } from './routes/transparency'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as ProgramsRouteImport } from './routes/programs'
@@ -34,6 +35,11 @@ import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authe
 const ZakatRoute = ZakatRouteImport.update({
   id: '/zakat',
   path: '/zakat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VacanciesRoute = VacanciesRouteImport.update({
+  id: '/vacancies',
+  path: '/vacancies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TransparencyRoute = TransparencyRouteImport.update({
@@ -152,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/programs': typeof ProgramsRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
+  '/vacancies': typeof VacanciesRoute
   '/zakat': typeof ZakatRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -174,6 +181,7 @@ export interface FileRoutesByTo {
   '/programs': typeof ProgramsRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
+  '/vacancies': typeof VacanciesRoute
   '/zakat': typeof ZakatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/campaigns/$slug': typeof CampaignsSlugRoute
@@ -197,6 +205,7 @@ export interface FileRoutesById {
   '/programs': typeof ProgramsRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
+  '/vacancies': typeof VacanciesRoute
   '/zakat': typeof ZakatRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -221,6 +230,7 @@ export interface FileRouteTypes {
     | '/programs'
     | '/stories'
     | '/transparency'
+    | '/vacancies'
     | '/zakat'
     | '/admin'
     | '/dashboard'
@@ -243,6 +253,7 @@ export interface FileRouteTypes {
     | '/programs'
     | '/stories'
     | '/transparency'
+    | '/vacancies'
     | '/zakat'
     | '/dashboard'
     | '/campaigns/$slug'
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
     | '/programs'
     | '/stories'
     | '/transparency'
+    | '/vacancies'
     | '/zakat'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
@@ -289,6 +301,7 @@ export interface RootRouteChildren {
   ProgramsRoute: typeof ProgramsRoute
   StoriesRoute: typeof StoriesRoute
   TransparencyRoute: typeof TransparencyRoute
+  VacanciesRoute: typeof VacanciesRoute
   ZakatRoute: typeof ZakatRoute
 }
 
@@ -299,6 +312,13 @@ declare module '@tanstack/react-router' {
       path: '/zakat'
       fullPath: '/zakat'
       preLoaderRoute: typeof ZakatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vacancies': {
+      id: '/vacancies'
+      path: '/vacancies'
+      fullPath: '/vacancies'
+      preLoaderRoute: typeof VacanciesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/transparency': {
@@ -500,6 +520,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProgramsRoute: ProgramsRoute,
   StoriesRoute: StoriesRoute,
   TransparencyRoute: TransparencyRoute,
+  VacanciesRoute: VacanciesRoute,
   ZakatRoute: ZakatRoute,
 }
 export const routeTree = rootRouteImport
