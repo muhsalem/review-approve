@@ -3,8 +3,8 @@ import { useSuspenseQuery, queryOptions, useMutation, useQueryClient, useQuery }
 import { useServerFn } from "@tanstack/react-start";
 import { toast, Toaster } from "sonner";
 import { useState } from "react";
-import { SparklesIcon, HistoryIcon, ShieldCheckIcon, GaugeIcon, RouteIcon, FilterIcon, DownloadIcon } from "lucide-react";
-import { listAdminApplications, setApplicationStatus, getDecisionHistory } from "@/lib/admin.functions";
+import { SparklesIcon, HistoryIcon, ShieldCheckIcon, GaugeIcon, RouteIcon, FilterIcon, DownloadIcon, LinkIcon, CoinsIcon } from "lucide-react";
+import { listAdminApplications, setApplicationStatus, getDecisionHistory, autoLinkDonations, getCaseFunding } from "@/lib/admin.functions";
 import { triageApplication } from "@/lib/ai-triage.functions";
 import { saveHsiAssessment, advanceCaseStage, getCaseFile, listPrograms } from "@/lib/cases.functions";
 import { HSI_FACTORS, CASE_STAGES, bandInfo, computeHsi, stageLabel, type HsiBand } from "@/lib/hsi";
@@ -49,6 +49,18 @@ function AdminApps() {
   const { data } = useSuspenseQuery(qo);
   const programsFn = useServerFn(listPrograms);
   const programsQ = useQuery({ queryKey: ["programs"], queryFn: () => programsFn() });
+  const fundingFn = useServerFn(getCaseFunding);
+  const autoLinkFn = useServerFn(autoLinkDonations);
+  const qcRoot = useQueryClient();
+  const fundingQ = useQuery({ queryKey: ["case-funding"], queryFn: () => fundingFn() });
+  const autoLink = useMutation({
+    mutationFn: () => autoLinkFn(),
+    onSuccess: (r: any) => {
+      toast.success(`تم ربط ${r.linked} تبرعاً بالحالات المعتمدة`);
+      qcRoot.invalidateQueries({ queryKey: ["case-funding"] });
+    },
+    onError: (e: any) => toast.error(e.message ?? "تعذّر الربط"),
+  });
   const [program, setProgram] = useState("");
   const [stage, setStage] = useState("");
   const [band, setBand] = useState("");
@@ -114,6 +126,9 @@ function AdminApps() {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">النتائج: {rows.length} من {data.length}</span>
           <button onClick={reset} className="rounded-md border border-input px-3 py-1.5 text-sm hover:bg-accent">إعادة ضبط</button>
+          <button onClick={() => autoLink.mutate()} disabled={autoLink.isPending} className="inline-flex items-center gap-1.5 rounded-md border border-input px-3 py-1.5 text-sm font-medium hover:bg-accent disabled:opacity-50">
+            <LinkIcon className="h-3.5 w-3.5" /> ربط التبرعات بالحالات المعتمدة
+          </button>
           <button onClick={exportCsv} disabled={rows.length === 0} className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
             <DownloadIcon className="h-3.5 w-3.5" /> تصدير CSV
           </button>
@@ -123,13 +138,13 @@ function AdminApps() {
       {rows.length === 0 ? (
         <p className="text-muted-foreground">لا توجد طلبات مطابقة.</p>
       ) : (
-        <ul className="space-y-3">{rows.map((a) => <Row key={a.id} a={a} />)}</ul>
+        <ul className="space-y-3">{rows.map((a) => <Row key={a.id} a={a} funding={(fundingQ.data as any)?.[a.id]} />)}</ul>
       )}
     </div>
   );
 }
 
-function Row({ a }: { a: any }) {
+function Row({ a, funding }: { a: any; funding?: { total: number; currency: string; count: number } }) {
   const qc = useQueryClient();
   const setStatus = useServerFn(setApplicationStatus);
   const triageFn = useServerFn(triageApplication);
@@ -190,6 +205,11 @@ function Row({ a }: { a: any }) {
             </span>
           )}
           <span className="rounded-full bg-secondary px-2 py-0.5 text-xs">{stageLabel(a.case_stage ?? "intake")}</span>
+          {funding && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/10 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+              <CoinsIcon className="h-3 w-3" /> تمويل مرتبط: {funding.total.toLocaleString("en")} {funding.currency} ({funding.count})
+            </span>
+          )}
           <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{a.status}</span>
         </div>
       </div>
