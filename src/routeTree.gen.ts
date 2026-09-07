@@ -13,6 +13,7 @@ import { Route as ZakatRouteImport } from './routes/zakat'
 import { Route as VacanciesRouteImport } from './routes/vacancies'
 import { Route as TransparencyRouteImport } from './routes/transparency'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as SolutionRouteImport } from './routes/solution'
 import { Route as ProgramsRouteImport } from './routes/programs'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as MapRouteImport } from './routes/map'
@@ -52,6 +53,11 @@ const TransparencyRoute = TransparencyRouteImport.update({
 const StoriesRoute = StoriesRouteImport.update({
   id: '/stories',
   path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionRoute = SolutionRouteImport.update({
+  id: '/solution',
+  path: '/solution',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProgramsRoute = ProgramsRouteImport.update({
@@ -169,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
   '/programs': typeof ProgramsRouteWithChildren
+  '/solution': typeof SolutionRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
   '/programs': typeof ProgramsRouteWithChildren
+  '/solution': typeof SolutionRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
   '/programs': typeof ProgramsRouteWithChildren
+  '/solution': typeof SolutionRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
@@ -247,6 +256,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/partners'
     | '/programs'
+    | '/solution'
     | '/stories'
     | '/transparency'
     | '/vacancies'
@@ -272,6 +282,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/partners'
     | '/programs'
+    | '/solution'
     | '/stories'
     | '/transparency'
     | '/vacancies'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/partners'
     | '/programs'
+    | '/solution'
     | '/stories'
     | '/transparency'
     | '/vacancies'
@@ -324,6 +336,7 @@ export interface RootRouteChildren {
   MapRoute: typeof MapRoute
   PartnersRoute: typeof PartnersRoute
   ProgramsRoute: typeof ProgramsRouteWithChildren
+  SolutionRoute: typeof SolutionRoute
   StoriesRoute: typeof StoriesRoute
   TransparencyRoute: typeof TransparencyRoute
   VacanciesRoute: typeof VacanciesRoute
@@ -358,6 +371,13 @@ declare module '@tanstack/react-router' {
       path: '/stories'
       fullPath: '/stories'
       preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solution': {
+      id: '/solution'
+      path: '/solution'
+      fullPath: '/solution'
+      preLoaderRoute: typeof SolutionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/programs': {
@@ -570,6 +590,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapRoute: MapRoute,
   PartnersRoute: PartnersRoute,
   ProgramsRoute: ProgramsRouteWithChildren,
+  SolutionRoute: SolutionRoute,
   StoriesRoute: StoriesRoute,
   TransparencyRoute: TransparencyRoute,
   VacanciesRoute: VacanciesRoute,
