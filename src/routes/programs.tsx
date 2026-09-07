@@ -84,12 +84,27 @@ function ProgramsPage() {
                     <span>مدة الاستجابة المستهدفة: {p.sla_days} يوماً</span>
                   </div>
                 </dl>
-                <Link
-                  to="/apply"
-                  className="mt-5 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
-                >
-                  تقديم طلب لهذا البرنامج
-                </Link>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Link
+                    to="/programs/$code"
+                    params={{ code: p.code }}
+                    className="inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+                  >
+                    تفاصيل البرنامج
+                  </Link>
+                  <Link
+                    to="/apply"
+                    className="inline-flex rounded-lg border border-input px-4 py-2 text-sm font-semibold hover:bg-accent"
+                  >
+                    تقديم طلب
+                  </Link>
+                  <Link
+                    to="/donate"
+                    className="inline-flex rounded-lg border border-input px-4 py-2 text-sm font-semibold hover:bg-accent"
+                  >
+                    تبرّع
+                  </Link>
+                </div>
               </article>
             ))}
           </div>
