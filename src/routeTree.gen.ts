@@ -13,6 +13,7 @@ import { Route as ZakatRouteImport } from './routes/zakat'
 import { Route as VacanciesRouteImport } from './routes/vacancies'
 import { Route as TransparencyRouteImport } from './routes/transparency'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as SolutionRouteImport } from './routes/solution'
 import { Route as ProgramsRouteImport } from './routes/programs'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as MapRouteImport } from './routes/map'
@@ -25,10 +26,12 @@ import { Route as ApplyRouteImport } from './routes/apply'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProgramsCodeRouteImport } from './routes/programs.$code'
 import { Route as CampaignsSlugRouteImport } from './routes/campaigns.$slug'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin/vacancies'
 import { Route as AuthenticatedAdminNewCampaignRouteImport } from './routes/_authenticated/admin/new-campaign'
 import { Route as AuthenticatedAdminApplicationsRouteImport } from './routes/_authenticated/admin/applications'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
@@ -51,6 +54,11 @@ const TransparencyRoute = TransparencyRouteImport.update({
 const StoriesRoute = StoriesRouteImport.update({
   id: '/stories',
   path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionRoute = SolutionRouteImport.update({
+  id: '/solution',
+  path: '/solution',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProgramsRoute = ProgramsRouteImport.update({
@@ -112,6 +120,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProgramsCodeRoute = ProgramsCodeRouteImport.update({
+  id: '/$code',
+  path: '/$code',
+  getParentRoute: () => ProgramsRoute,
+} as any)
 const CampaignsSlugRoute = CampaignsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -132,6 +145,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminVacanciesRoute =
+  AuthenticatedAdminVacanciesRouteImport.update({
+    id: '/vacancies',
+    path: '/vacancies',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminNewCampaignRoute =
   AuthenticatedAdminNewCampaignRouteImport.update({
     id: '/new-campaign',
@@ -162,7 +181,8 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
-  '/programs': typeof ProgramsRoute
+  '/programs': typeof ProgramsRouteWithChildren
+  '/solution': typeof SolutionRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
@@ -170,9 +190,11 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/campaigns/$slug': typeof CampaignsSlugRoute
+  '/programs/$code': typeof ProgramsCodeRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/admin/new-campaign': typeof AuthenticatedAdminNewCampaignRoute
+  '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -186,16 +208,19 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
-  '/programs': typeof ProgramsRoute
+  '/programs': typeof ProgramsRouteWithChildren
+  '/solution': typeof SolutionRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
   '/zakat': typeof ZakatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/campaigns/$slug': typeof CampaignsSlugRoute
+  '/programs/$code': typeof ProgramsCodeRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/admin/new-campaign': typeof AuthenticatedAdminNewCampaignRoute
+  '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -211,7 +236,8 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
-  '/programs': typeof ProgramsRoute
+  '/programs': typeof ProgramsRouteWithChildren
+  '/solution': typeof SolutionRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
@@ -219,9 +245,11 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/campaigns/$slug': typeof CampaignsSlugRoute
+  '/programs/$code': typeof ProgramsCodeRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/_authenticated/admin/new-campaign': typeof AuthenticatedAdminNewCampaignRoute
+  '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -238,6 +266,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/partners'
     | '/programs'
+    | '/solution'
     | '/stories'
     | '/transparency'
     | '/vacancies'
@@ -245,9 +274,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/dashboard'
     | '/campaigns/$slug'
+    | '/programs/$code'
     | '/admin/analytics'
     | '/admin/applications'
     | '/admin/new-campaign'
+    | '/admin/vacancies'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -262,15 +293,18 @@ export interface FileRouteTypes {
     | '/map'
     | '/partners'
     | '/programs'
+    | '/solution'
     | '/stories'
     | '/transparency'
     | '/vacancies'
     | '/zakat'
     | '/dashboard'
     | '/campaigns/$slug'
+    | '/programs/$code'
     | '/admin/analytics'
     | '/admin/applications'
     | '/admin/new-campaign'
+    | '/admin/vacancies'
     | '/admin'
   id:
     | '__root__'
@@ -286,6 +320,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/partners'
     | '/programs'
+    | '/solution'
     | '/stories'
     | '/transparency'
     | '/vacancies'
@@ -293,9 +328,11 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/campaigns/$slug'
+    | '/programs/$code'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/applications'
     | '/_authenticated/admin/new-campaign'
+    | '/_authenticated/admin/vacancies'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -311,7 +348,8 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   MapRoute: typeof MapRoute
   PartnersRoute: typeof PartnersRoute
-  ProgramsRoute: typeof ProgramsRoute
+  ProgramsRoute: typeof ProgramsRouteWithChildren
+  SolutionRoute: typeof SolutionRoute
   StoriesRoute: typeof StoriesRoute
   TransparencyRoute: typeof TransparencyRoute
   VacanciesRoute: typeof VacanciesRoute
@@ -346,6 +384,13 @@ declare module '@tanstack/react-router' {
       path: '/stories'
       fullPath: '/stories'
       preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solution': {
+      id: '/solution'
+      path: '/solution'
+      fullPath: '/solution'
+      preLoaderRoute: typeof SolutionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/programs': {
@@ -432,6 +477,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/programs/$code': {
+      id: '/programs/$code'
+      path: '/$code'
+      fullPath: '/programs/$code'
+      preLoaderRoute: typeof ProgramsCodeRouteImport
+      parentRoute: typeof ProgramsRoute
+    }
     '/campaigns/$slug': {
       id: '/campaigns/$slug'
       path: '/$slug'
@@ -458,6 +510,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/vacancies': {
+      id: '/_authenticated/admin/vacancies'
+      path: '/vacancies'
+      fullPath: '/admin/vacancies'
+      preLoaderRoute: typeof AuthenticatedAdminVacanciesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/new-campaign': {
@@ -488,6 +547,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAnalyticsRoute: typeof AuthenticatedAdminAnalyticsRoute
   AuthenticatedAdminApplicationsRoute: typeof AuthenticatedAdminApplicationsRoute
   AuthenticatedAdminNewCampaignRoute: typeof AuthenticatedAdminNewCampaignRoute
+  AuthenticatedAdminVacanciesRoute: typeof AuthenticatedAdminVacanciesRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
@@ -495,6 +555,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAnalyticsRoute: AuthenticatedAdminAnalyticsRoute,
   AuthenticatedAdminApplicationsRoute: AuthenticatedAdminApplicationsRoute,
   AuthenticatedAdminNewCampaignRoute: AuthenticatedAdminNewCampaignRoute,
+  AuthenticatedAdminVacanciesRoute: AuthenticatedAdminVacanciesRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 
@@ -526,6 +587,18 @@ const CampaignsRouteWithChildren = CampaignsRoute._addFileChildren(
   CampaignsRouteChildren,
 )
 
+interface ProgramsRouteChildren {
+  ProgramsCodeRoute: typeof ProgramsCodeRoute
+}
+
+const ProgramsRouteChildren: ProgramsRouteChildren = {
+  ProgramsCodeRoute: ProgramsCodeRoute,
+}
+
+const ProgramsRouteWithChildren = ProgramsRoute._addFileChildren(
+  ProgramsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -538,7 +611,8 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   MapRoute: MapRoute,
   PartnersRoute: PartnersRoute,
-  ProgramsRoute: ProgramsRoute,
+  ProgramsRoute: ProgramsRouteWithChildren,
+  SolutionRoute: SolutionRoute,
   StoriesRoute: StoriesRoute,
   TransparencyRoute: TransparencyRoute,
   VacanciesRoute: VacanciesRoute,

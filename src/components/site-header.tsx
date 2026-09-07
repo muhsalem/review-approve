@@ -9,12 +9,16 @@ const NAV = [
   { to: "/", label: "الرئيسية", icon: HomeIcon },
   { to: "/campaigns", label: "الحملات", icon: HeartHandshakeIcon },
   { to: "/programs", label: "البرامج", icon: ShieldCheckIcon },
+  { to: "/solution", label: "الحل الأنسب", icon: SparklesIcon },
+  { to: "/vacancies", label: "وحدات شاغرة", icon: HomeIcon },
+  { to: "/map", label: "خريطة الاحتياج", icon: ShieldCheckIcon },
   { to: "/stories", label: "قصص نجاح", icon: SparklesIcon },
   { to: "/donate", label: "تبرّع", icon: HeartHandshakeIcon },
   { to: "/zakat", label: "حاسبة الزكاة", icon: HeartHandshakeIcon },
   { to: "/apply", label: "طلب مساعدة", icon: HeartHandshakeIcon },
   { to: "/transparency", label: "الشفافية", icon: ShieldCheckIcon },
 ] as const;
+
 
 export function SiteHeader() {
   const { user, loading } = useSession();

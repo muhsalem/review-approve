@@ -236,6 +236,7 @@ const pledgeSchema = z.object({
   is_anonymous: z.boolean().default(false),
   display_name: z.string().trim().max(100).optional(),
   message: z.string().trim().max(500).optional(),
+  subprogram: z.string().trim().max(60).optional(),
 });
 
 // Records donor intent. Payments provider integration is not available for the
@@ -256,9 +257,79 @@ export const pledgeDonation = createServerFn({ method: "POST" })
         is_anonymous: data.is_anonymous,
         display_name: data.is_anonymous ? null : data.display_name ?? null,
         message: data.message ?? null,
+        subprogram: data.subprogram ?? null,
       })
       .select("id")
       .single();
     if (error) throw new Error(error.message);
     return { id: row.id };
   });
+
+/** يربط التبرعات غير المرتبطة بالحالات المعتمدة تلقائياً وفق فئة البرنامج والأقدمية. */
+export const autoLinkDonations = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const [{ data: donations }, { data: apps }] = await Promise.all([
+      context.supabase
+        .from("donations")
+        .select("id, amount, campaign_id, subprogram, campaigns(category)")
+        .is("application_id", null)
+        .order("created_at", { ascending: true })
+        .limit(500),
+      context.supabase
+        .from("applications")
+        .select("id, need_type, hsi_score, created_at")
+        .eq("status", "approved")
+        .order("hsi_score", { ascending: false })
+        .limit(500),
+    ]);
+
+    let linked = 0;
+    const cursor: Record<string, number> = {};
+    for (const d of donations ?? []) {
+      const category = (d as any).campaigns?.category;
+      if (!category) continue;
+      const pool = (apps ?? []).filter((a: any) => a.need_type === category);
+      if (pool.length === 0) continue;
+      const idx = (cursor[category] ?? 0) % pool.length;
+      cursor[category] = idx + 1;
+      const target = pool[idx] as any;
+      const { error } = await context.supabase
+        .from("donations")
+        .update({ application_id: target.id })
+        .eq("id", d.id);
+      if (!error) linked++;
+    }
+
+    if (linked > 0) {
+      await context.supabase.from("audit_log").insert({
+        actor_id: context.userId,
+        action: "donations.auto_link",
+        entity_type: "donation",
+        metadata: { linked },
+      });
+    }
+    return { linked };
+  });
+
+/** إجمالي التبرعات المرتبطة بكل حالة معتمدة. */
+export const getCaseFunding = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await context.supabase
+      .from("donations")
+      .select("application_id, amount, currency, status, subprogram")
+      .not("application_id", "is", null);
+    if (error) throw new Error(error.message);
+    const map: Record<string, { total: number; currency: string; count: number }> = {};
+    for (const d of data ?? []) {
+      const key = d.application_id as string;
+      map[key] ??= { total: 0, currency: d.currency ?? "USD", count: 0 };
+      map[key].total += Number(d.amount || 0);
+      map[key].count++;
+    }
+    return map;
+  });
+

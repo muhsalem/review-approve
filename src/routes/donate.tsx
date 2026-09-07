@@ -65,6 +65,7 @@ function DonatePage() {
         is_anonymous: anonymous,
         display_name: anonymous ? undefined : displayName.trim() || undefined,
         message: note || undefined,
+        subprogram: sub || undefined,
       } });
     },
     onSuccess: () => {
