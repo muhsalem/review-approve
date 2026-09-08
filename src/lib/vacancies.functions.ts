@@ -125,3 +125,15 @@ export const setVacancyStatus = createServerFn({ method: "POST" })
     });
     return { ok: true };
   });
+
+/** مؤشرات عامة مجمّعة للوحة البيانات — أرقام إجمالية فقط بدون أي بيانات شخصية. */
+export const getImpactStats = createServerFn({ method: "GET" }).handler(async () => {
+  const sb = serverPublic();
+  const [stats, regions] = await Promise.all([
+    sb.rpc("public_impact_stats"),
+    sb.rpc("housing_need_by_region"),
+  ]);
+  if (stats.error) return { data: null, regions: [], error: stats.error.message };
+  const row = (stats.data ?? [])[0] ?? null;
+  return { data: row, regions: regions.data ?? [], error: null };
+});

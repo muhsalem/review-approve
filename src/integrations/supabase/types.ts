@@ -932,6 +932,23 @@ export type Database = {
           vacancies: number
         }[]
       }
+      public_impact_stats: {
+        Args: never
+        Returns: {
+          approved_cases: number
+          beneficiaries: number
+          campaigns_active: number
+          campaigns_completed: number
+          campaigns_goal: number
+          campaigns_raised: number
+          donations_count: number
+          donations_total: number
+          donors_count: number
+          emergency_cases: number
+          vacancies_matched: number
+          vacancies_total: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "reviewer" | "donor" | "beneficiary"
