@@ -34,6 +34,7 @@ function AdminLayout() {
           <nav className="flex gap-1 text-sm flex-wrap">
             <AdminLink to="/admin">الحملات</AdminLink>
             <AdminLink to="/admin/applications">الطلبات</AdminLink>
+            <AdminLink to="/admin/vacancies">الوحدات الشاغرة</AdminLink>
             <AdminLink to="/admin/analytics">المؤشرات</AdminLink>
             <AdminLink to="/admin/new-campaign">حملة جديدة</AdminLink>
           </nav>
