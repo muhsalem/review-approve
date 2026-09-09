@@ -150,6 +150,7 @@ const applyWithHsiSchema = z.object({
   program_id: z.string().uuid().optional(),
   requested_amount: z.number().min(0).max(10_000_000).optional(),
   situation: z.string().trim().min(20, "الرجاء تفصيل الحالة بما لا يقل عن 20 حرفاً").max(4000),
+  photos: z.array(z.string().trim().min(1).max(400)).max(6).optional(),
   hsi_answers: z.record(z.string(), z.number().int().min(0).max(4)),
 });
 
