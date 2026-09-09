@@ -82,6 +82,7 @@ export type Database = {
           id: string
           need_type: Database["public"]["Enums"]["campaign_category"]
           phone: string | null
+          photos: string[]
           program_id: string | null
           requested_amount: number | null
           reviewed_at: string | null
@@ -106,6 +107,7 @@ export type Database = {
           id?: string
           need_type: Database["public"]["Enums"]["campaign_category"]
           phone?: string | null
+          photos?: string[]
           program_id?: string | null
           requested_amount?: number | null
           reviewed_at?: string | null
@@ -130,6 +132,7 @@ export type Database = {
           id?: string
           need_type?: Database["public"]["Enums"]["campaign_category"]
           phone?: string | null
+          photos?: string[]
           program_id?: string | null
           requested_amount?: number | null
           reviewed_at?: string | null
@@ -352,6 +355,54 @@ export type Database = {
           name?: string
           status?: string
           subject?: string | null
+        }
+        Relationships: []
+      }
+      csr_partnerships: {
+        Row: {
+          company_name: string
+          contact_name: string
+          created_at: string
+          currency: string
+          email: string
+          estimated_budget: number | null
+          id: string
+          message: string | null
+          partnership_type: string
+          phone: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          company_name: string
+          contact_name: string
+          created_at?: string
+          currency?: string
+          email: string
+          estimated_budget?: number | null
+          id?: string
+          message?: string | null
+          partnership_type: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          company_name?: string
+          contact_name?: string
+          created_at?: string
+          currency?: string
+          email?: string
+          estimated_budget?: number | null
+          id?: string
+          message?: string | null
+          partnership_type?: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -844,6 +895,51 @@ export type Database = {
         }
         Relationships: []
       }
+      volunteers: {
+        Row: {
+          availability: string | null
+          created_at: string
+          email: string
+          full_name: string
+          governorate: string | null
+          id: string
+          notes: string | null
+          phone: string | null
+          skill: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          availability?: string | null
+          created_at?: string
+          email: string
+          full_name: string
+          governorate?: string | null
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          skill: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          availability?: string | null
+          created_at?: string
+          email?: string
+          full_name?: string
+          governorate?: string | null
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          skill?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       public_donation_feed: {
@@ -941,12 +1037,15 @@ export type Database = {
           campaigns_completed: number
           campaigns_goal: number
           campaigns_raised: number
+          csr_count: number
           donations_count: number
           donations_total: number
           donors_count: number
           emergency_cases: number
+          last_activity_at: string
           vacancies_matched: number
           vacancies_total: number
+          volunteers_count: number
         }[]
       }
     }

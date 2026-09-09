@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZakatRouteImport } from './routes/zakat'
+import { Route as VolunteersRouteImport } from './routes/volunteers'
 import { Route as VacanciesRouteImport } from './routes/vacancies'
 import { Route as TransparencyRouteImport } from './routes/transparency'
 import { Route as StoriesRouteImport } from './routes/stories'
@@ -20,6 +21,7 @@ import { Route as MapRouteImport } from './routes/map'
 import { Route as ImpactRouteImport } from './routes/impact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DonateRouteImport } from './routes/donate'
+import { Route as CsrRouteImport } from './routes/csr'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -40,6 +42,11 @@ import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authe
 const ZakatRoute = ZakatRouteImport.update({
   id: '/zakat',
   path: '/zakat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VolunteersRoute = VolunteersRouteImport.update({
+  id: '/volunteers',
+  path: '/volunteers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VacanciesRoute = VacanciesRouteImport.update({
@@ -90,6 +97,11 @@ const FaqRoute = FaqRouteImport.update({
 const DonateRoute = DonateRouteImport.update({
   id: '/donate',
   path: '/donate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CsrRoute = CsrRouteImport.update({
+  id: '/csr',
+  path: '/csr',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -183,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/campaigns': typeof CampaignsRouteWithChildren
   '/contact': typeof ContactRoute
+  '/csr': typeof CsrRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
   '/impact': typeof ImpactRoute
@@ -193,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
+  '/volunteers': typeof VolunteersRoute
   '/zakat': typeof ZakatRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -211,6 +225,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/campaigns': typeof CampaignsRouteWithChildren
   '/contact': typeof ContactRoute
+  '/csr': typeof CsrRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
   '/impact': typeof ImpactRoute
@@ -221,6 +236,7 @@ export interface FileRoutesByTo {
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
+  '/volunteers': typeof VolunteersRoute
   '/zakat': typeof ZakatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/campaigns/$slug': typeof CampaignsSlugRoute
@@ -240,6 +256,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/campaigns': typeof CampaignsRouteWithChildren
   '/contact': typeof ContactRoute
+  '/csr': typeof CsrRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
   '/impact': typeof ImpactRoute
@@ -250,6 +267,7 @@ export interface FileRoutesById {
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
+  '/volunteers': typeof VolunteersRoute
   '/zakat': typeof ZakatRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -270,6 +288,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/campaigns'
     | '/contact'
+    | '/csr'
     | '/donate'
     | '/faq'
     | '/impact'
@@ -280,6 +299,7 @@ export interface FileRouteTypes {
     | '/stories'
     | '/transparency'
     | '/vacancies'
+    | '/volunteers'
     | '/zakat'
     | '/admin'
     | '/dashboard'
@@ -298,6 +318,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/campaigns'
     | '/contact'
+    | '/csr'
     | '/donate'
     | '/faq'
     | '/impact'
@@ -308,6 +329,7 @@ export interface FileRouteTypes {
     | '/stories'
     | '/transparency'
     | '/vacancies'
+    | '/volunteers'
     | '/zakat'
     | '/dashboard'
     | '/campaigns/$slug'
@@ -326,6 +348,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/campaigns'
     | '/contact'
+    | '/csr'
     | '/donate'
     | '/faq'
     | '/impact'
@@ -336,6 +359,7 @@ export interface FileRouteTypes {
     | '/stories'
     | '/transparency'
     | '/vacancies'
+    | '/volunteers'
     | '/zakat'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
@@ -356,6 +380,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CampaignsRoute: typeof CampaignsRouteWithChildren
   ContactRoute: typeof ContactRoute
+  CsrRoute: typeof CsrRoute
   DonateRoute: typeof DonateRoute
   FaqRoute: typeof FaqRoute
   ImpactRoute: typeof ImpactRoute
@@ -366,6 +391,7 @@ export interface RootRouteChildren {
   StoriesRoute: typeof StoriesRoute
   TransparencyRoute: typeof TransparencyRoute
   VacanciesRoute: typeof VacanciesRoute
+  VolunteersRoute: typeof VolunteersRoute
   ZakatRoute: typeof ZakatRoute
 }
 
@@ -376,6 +402,13 @@ declare module '@tanstack/react-router' {
       path: '/zakat'
       fullPath: '/zakat'
       preLoaderRoute: typeof ZakatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/volunteers': {
+      id: '/volunteers'
+      path: '/volunteers'
+      fullPath: '/volunteers'
+      preLoaderRoute: typeof VolunteersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vacancies': {
@@ -446,6 +479,13 @@ declare module '@tanstack/react-router' {
       path: '/donate'
       fullPath: '/donate'
       preLoaderRoute: typeof DonateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/csr': {
+      id: '/csr'
+      path: '/csr'
+      fullPath: '/csr'
+      preLoaderRoute: typeof CsrRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -627,6 +667,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CampaignsRoute: CampaignsRouteWithChildren,
   ContactRoute: ContactRoute,
+  CsrRoute: CsrRoute,
   DonateRoute: DonateRoute,
   FaqRoute: FaqRoute,
   ImpactRoute: ImpactRoute,
@@ -637,6 +678,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoriesRoute: StoriesRoute,
   TransparencyRoute: TransparencyRoute,
   VacanciesRoute: VacanciesRoute,
+  VolunteersRoute: VolunteersRoute,
   ZakatRoute: ZakatRoute,
 }
 export const routeTree = rootRouteImport
