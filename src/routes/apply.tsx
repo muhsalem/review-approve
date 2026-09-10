@@ -97,12 +97,26 @@ function ApplyPage() {
         situation: fd.get("situation"),
       };
       const parsed = schema.parse(raw);
+
+      const photos: string[] = [];
+      for (const file of files.slice(0, 6)) {
+        const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
+        const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("house-photos").upload(path, file, {
+          contentType: file.type || "image/jpeg",
+          upsert: false,
+        });
+        if (upErr) throw new Error(`تعذّر رفع الصورة: ${upErr.message}`);
+        photos.push(path);
+      }
+
       await submit({
         data: {
           ...parsed,
           phone: parsed.phone || undefined,
           city: parsed.city || undefined,
           program_id: parsed.program_id || undefined,
+          photos,
           hsi_answers: answers,
         },
       });
