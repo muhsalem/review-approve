@@ -453,6 +453,67 @@ export type Database = {
           },
         ]
       }
+      donation_allocations: {
+        Row: {
+          amount: number
+          application_id: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          donation_id: string
+          id: string
+          note: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          application_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          donation_id: string
+          id?: string
+          note?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          application_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          donation_id?: string
+          id?: string
+          note?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donation_allocations_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donation_allocations_donation_id_fkey"
+            columns: ["donation_id"]
+            isOneToOne: false
+            referencedRelation: "donations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donation_allocations_donation_id_fkey"
+            columns: ["donation_id"]
+            isOneToOne: false
+            referencedRelation: "public_donation_feed"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       donations: {
         Row: {
           amount: number
@@ -895,48 +956,172 @@ export type Database = {
         }
         Relationships: []
       }
+      vacancy_allocations: {
+        Row: {
+          application_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          match_score: number
+          reason: string | null
+          status: string
+          updated_at: string
+          vacancy_id: string
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          match_score?: number
+          reason?: string | null
+          status?: string
+          updated_at?: string
+          vacancy_id: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          match_score?: number
+          reason?: string | null
+          status?: string
+          updated_at?: string
+          vacancy_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vacancy_allocations_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vacancy_allocations_vacancy_id_fkey"
+            columns: ["vacancy_id"]
+            isOneToOne: false
+            referencedRelation: "housing_vacancies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vacancy_allocations_vacancy_id_fkey"
+            columns: ["vacancy_id"]
+            isOneToOne: false
+            referencedRelation: "public_vacancy_feed"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      volunteer_assignments: {
+        Row: {
+          application_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          notes: string | null
+          scheduled_date: string | null
+          status: string
+          task_role: string
+          updated_at: string
+          volunteer_id: string
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notes?: string | null
+          scheduled_date?: string | null
+          status?: string
+          task_role: string
+          updated_at?: string
+          volunteer_id: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notes?: string | null
+          scheduled_date?: string | null
+          status?: string
+          task_role?: string
+          updated_at?: string
+          volunteer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "volunteer_assignments_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "volunteer_assignments_volunteer_id_fkey"
+            columns: ["volunteer_id"]
+            isOneToOne: false
+            referencedRelation: "volunteers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       volunteers: {
         Row: {
           availability: string | null
+          available_days: string[]
           created_at: string
           email: string
+          experience_years: number | null
           full_name: string
           governorate: string | null
           id: string
           notes: string | null
           phone: string | null
+          profession: string | null
           skill: string
           status: string
           updated_at: string
           user_id: string | null
+          weekly_hours: number | null
         }
         Insert: {
           availability?: string | null
+          available_days?: string[]
           created_at?: string
           email: string
+          experience_years?: number | null
           full_name: string
           governorate?: string | null
           id?: string
           notes?: string | null
           phone?: string | null
+          profession?: string | null
           skill: string
           status?: string
           updated_at?: string
           user_id?: string | null
+          weekly_hours?: number | null
         }
         Update: {
           availability?: string | null
+          available_days?: string[]
           created_at?: string
           email?: string
+          experience_years?: number | null
           full_name?: string
           governorate?: string | null
           id?: string
           notes?: string | null
           phone?: string | null
+          profession?: string | null
           skill?: string
           status?: string
           updated_at?: string
           user_id?: string | null
+          weekly_hours?: number | null
         }
         Relationships: []
       }
@@ -1028,6 +1213,27 @@ export type Database = {
           vacancies: number
         }[]
       }
+      notify_staff: {
+        Args: { _body: string; _link: string; _title: string; _type: string }
+        Returns: number
+      }
+      public_distribution_feed: {
+        Args: never
+        Returns: {
+          allocated: number
+          allocation_status: string
+          amount: number
+          campaign_title: string
+          case_band: string
+          case_region: string
+          case_stage: string
+          currency: string
+          donated_at: string
+          donation_id: string
+          donor_label: string
+          subprogram: string
+        }[]
+      }
       public_impact_stats: {
         Args: never
         Returns: {
@@ -1046,6 +1252,13 @@ export type Database = {
           vacancies_matched: number
           vacancies_total: number
           volunteers_count: number
+        }[]
+      }
+      public_vacancy_pipeline: {
+        Args: never
+        Returns: {
+          status: string
+          units: number
         }[]
       }
     }
