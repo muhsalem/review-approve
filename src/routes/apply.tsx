@@ -4,6 +4,7 @@ import { z } from "zod";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { useSession } from "@/hooks/use-session";
+import { supabase } from "@/integrations/supabase/client";
 import { listPrograms, submitApplicationWithHsi } from "@/lib/cases.functions";
 import { HSI_FACTORS, computeHsi, bandInfo } from "@/lib/hsi";
 import { useQuery } from "@tanstack/react-query";
