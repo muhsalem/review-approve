@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -161,6 +162,65 @@ function ImpactPage() {
         )}
       </main>
       <SiteFooter />
+    </div>
+  );
+}
+
+function ZeroWatch({ s }: { s: any }) {
+  const allZero =
+    Number(s.beneficiaries) === 0 &&
+    Number(s.donations_count) === 0 &&
+    Number(s.vacancies_total) === 0 &&
+    Number(s.campaigns_active) === 0 &&
+    Number(s.campaigns_completed) === 0 &&
+    Number(s.volunteers_count) === 0 &&
+    Number(s.csr_count) === 0;
+
+  const [staleDays, setStaleDays] = useState<number | null>(null);
+  useEffect(() => {
+    const KEY = "impact_zero_since";
+    if (!allZero) {
+      localStorage.removeItem(KEY);
+      setStaleDays(null);
+      return;
+    }
+    const stored = localStorage.getItem(KEY);
+    const since = stored ? Number(stored) : Date.now();
+    if (!stored) localStorage.setItem(KEY, String(since));
+    const serverSince = s.last_activity_at ? new Date(s.last_activity_at).getTime() : 0;
+    const start = serverSince > 0 ? Math.min(since, serverSince) : since;
+    setStaleDays(Math.floor((Date.now() - start) / 86400000));
+  }, [allZero, s.last_activity_at]);
+
+  if (!allZero) return null;
+  const stale = (staleDays ?? 0) >= 7;
+
+  return (
+    <div className={`mb-6 rounded-2xl border p-5 ${stale ? "border-destructive/50 bg-destructive/5" : "border-amber-500/40 bg-amber-500/5"}`}>
+      <p className="flex items-center gap-2 font-bold">
+        <AlertTriangleIcon className={`h-5 w-5 ${stale ? "text-destructive" : "text-amber-600"}`} />
+        {stale
+          ? `تحذير: مؤشرات اللوحة ظلّت صفراً منذ أكثر من ${staleDays} يوماً`
+          : "اللوحة لا تعرض أرقاماً بعد — لم يُسجَّل نشاط على المنصة"}
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        الأرقام تُقرأ مباشرة من قاعدة البيانات، وبقاؤها صفراً يعني أن المنصة لم تستقبل بيانات فعلية بعد.
+        خطوات تفعيل اللوحة:
+      </p>
+      <ul className="mt-3 space-y-2 text-sm">
+        {[
+          ["أنشئ حملة واعتمدها من لوحة الإدارة لتظهر ضمن الحملات النشطة.", "/campaigns"],
+          ["استقبل أول طلب مساعدة مع استبيان مؤشر الأمن السكني.", "/apply"],
+          ["سجّل أول وحدة سكنية شاغرة واعتمدها من فريق المراجعة.", "/vacancies"],
+          ["فعّل مسار التبرع وسجّل أول تبرّع ناجح مرتبط بحملة.", "/donate"],
+          ["افتح باب التطوع وشراكات الشركات لتوسيع قاعدة الداعمين.", "/volunteers"],
+        ].map(([text, to]) => (
+          <li key={to} className="flex flex-wrap items-center gap-2">
+            <span className="text-muted-foreground">• {text}</span>
+            <Link to={to} className="font-semibold text-primary hover:underline">ابدأ من هنا ←</Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
