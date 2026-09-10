@@ -80,6 +80,7 @@ function ImpactPage() {
           </div>
         ) : (
           <>
+            <ZeroWatch s={s} />
             <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Stat icon={UsersIcon} label="الأسر المستفيدة" value={num(s.beneficiaries)}
                 sub={`${num(s.approved_cases)} حالة معتمدة`} to="/apply" toLabel="تقديم طلب" />
@@ -89,6 +90,10 @@ function ImpactPage() {
                 sub={`${num(s.vacancies_matched)} وحدة تمت مطابقتها`} to="/vacancies" toLabel="سجّل وحدة" />
               <Stat icon={MegaphoneIcon} label="الحملات النشطة" value={num(s.campaigns_active)}
                 sub={`${num(s.campaigns_completed)} حملة مكتملة`} to="/campaigns" toLabel="تصفّح الحملات" />
+              <Stat icon={UsersIcon} label="المتطوعون المسجَّلون" value={num(s.volunteers_count)}
+                sub="فرق ميدانية وترميم وتوثيق" to="/volunteers" toLabel="تطوّع معنا" />
+              <Stat icon={HeartHandshakeIcon} label="شراكات الشركات" value={num(s.csr_count)}
+                sub="طلبات شراكة مسؤولية مجتمعية" to="/csr" toLabel="اشترك كشركة" />
             </section>
 
             <section className="mt-6 grid gap-4 lg:grid-cols-3">
