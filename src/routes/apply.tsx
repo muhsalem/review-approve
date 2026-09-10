@@ -226,6 +226,27 @@ function ApplyPage() {
             <textarea name="situation" required minLength={20} maxLength={4000} rows={6}
               className="w-full rounded-lg border border-input bg-background px-3 py-2" />
           </label>
+
+          <div className="rounded-xl border border-dashed border-border p-4">
+            <p className="text-sm font-medium">صور المنزل (حتى 6 صور — اختياري لكنها تسرّع المراجعة)</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              صوّر الأجزاء المتضررة: السقف، الجدران، دورة المياه، الغرف. الصور خاصة تماماً ولا يراها إلا فريق المراجعة.
+            </p>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 6))}
+              className="mt-3 block w-full text-sm file:me-3 file:rounded-lg file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary-foreground"
+            />
+            {files.length > 0 && (
+              <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+                {files.map((f) => (
+                  <li key={f.name}>• {f.name} — {(f.size / 1024 / 1024).toFixed(1)} ميجابايت</li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
 
         {/* الخطوة 3 — استبيان HSI */}
