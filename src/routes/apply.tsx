@@ -4,6 +4,7 @@ import { z } from "zod";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { useSession } from "@/hooks/use-session";
+import { supabase } from "@/integrations/supabase/client";
 import { listPrograms, submitApplicationWithHsi } from "@/lib/cases.functions";
 import { HSI_FACTORS, computeHsi, bandInfo } from "@/lib/hsi";
 import { useQuery } from "@tanstack/react-query";
@@ -53,6 +54,7 @@ function ApplyPage() {
   const [busy, setBusy] = useState(false);
   const [programId, setProgramId] = useState("");
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [files, setFiles] = useState<File[]>([]);
 
   const selectedProgram = useMemo(
     () => programs.find((p) => p.id === programId),
@@ -96,12 +98,26 @@ function ApplyPage() {
         situation: fd.get("situation"),
       };
       const parsed = schema.parse(raw);
+
+      const photos: string[] = [];
+      for (const file of files.slice(0, 6)) {
+        const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
+        const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("house-photos").upload(path, file, {
+          contentType: file.type || "image/jpeg",
+          upsert: false,
+        });
+        if (upErr) throw new Error(`تعذّر رفع الصورة: ${upErr.message}`);
+        photos.push(path);
+      }
+
       await submit({
         data: {
           ...parsed,
           phone: parsed.phone || undefined,
           city: parsed.city || undefined,
           program_id: parsed.program_id || undefined,
+          photos,
           hsi_answers: answers,
         },
       });
@@ -210,6 +226,27 @@ function ApplyPage() {
             <textarea name="situation" required minLength={20} maxLength={4000} rows={6}
               className="w-full rounded-lg border border-input bg-background px-3 py-2" />
           </label>
+
+          <div className="rounded-xl border border-dashed border-border p-4">
+            <p className="text-sm font-medium">صور المنزل (حتى 6 صور — اختياري لكنها تسرّع المراجعة)</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              صوّر الأجزاء المتضررة: السقف، الجدران، دورة المياه، الغرف. الصور خاصة تماماً ولا يراها إلا فريق المراجعة.
+            </p>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 6))}
+              className="mt-3 block w-full text-sm file:me-3 file:rounded-lg file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary-foreground"
+            />
+            {files.length > 0 && (
+              <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+                {files.map((f) => (
+                  <li key={f.name}>• {f.name} — {(f.size / 1024 / 1024).toFixed(1)} ميجابايت</li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
 
         {/* الخطوة 3 — استبيان HSI */}
