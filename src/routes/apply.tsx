@@ -53,6 +53,7 @@ function ApplyPage() {
   const [busy, setBusy] = useState(false);
   const [programId, setProgramId] = useState("");
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [files, setFiles] = useState<File[]>([]);
 
   const selectedProgram = useMemo(
     () => programs.find((p) => p.id === programId),
