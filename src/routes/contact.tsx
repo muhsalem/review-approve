@@ -11,9 +11,9 @@ import { MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "تواصل معنا — سَكَن كريم" },
+      { title: "تواصل معنا — مَأوَى" },
       { name: "description", content: "راسلنا للاستفسار أو الشراكة أو التطوّع." },
-      { property: "og:title", content: "تواصل معنا — سَكَن كريم" },
+      { property: "og:title", content: "تواصل معنا — مَأوَى" },
       { property: "og:description", content: "نحن هنا للإجابة على أسئلتك." },
     ],
   }),

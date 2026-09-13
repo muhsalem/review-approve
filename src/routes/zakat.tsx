@@ -7,9 +7,9 @@ import { CalculatorIcon, InfoIcon } from "lucide-react";
 export const Route = createFileRoute("/zakat")({
   head: () => ({
     meta: [
-      { title: "حاسبة الزكاة — سَكَن كريم" },
+      { title: "حاسبة الزكاة — مَأوَى" },
       { name: "description", content: "احسب زكاة مالك بدقة، ووجّهها مباشرة إلى مصارفها الشرعية في مشاريع السكن." },
-      { property: "og:title", content: "حاسبة الزكاة — سَكَن كريم" },
+      { property: "og:title", content: "حاسبة الزكاة — مَأوَى" },
       { property: "og:description", content: "أخرِج زكاتك بيسر إلى مستحقيها." },
     ],
   }),

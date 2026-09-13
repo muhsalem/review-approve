@@ -19,7 +19,7 @@ const qo = (slug: string) => queryOptions({
 export const Route = createFileRoute("/campaigns/$slug")({
   head: ({ params, loaderData }) => {
     const c: any = (loaderData as any)?.campaign;
-    const title = c ? `${c.title} — سَكَن كريم` : `حملة ${params.slug} — سَكَن كريم`;
+    const title = c ? `${c.title} — مَأوَى` : `حملة ${params.slug} — مَأوَى`;
     const desc = c?.summary ?? "شارك في تحقيق أثر ملموس بالتبرع لهذه الحملة.";
     const meta: any[] = [
       { title },

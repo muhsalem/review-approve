@@ -10,9 +10,9 @@ const feedQO = queryOptions({ queryKey: ["donation-feed"], queryFn: () => getPub
 export const Route = createFileRoute("/transparency")({
   head: () => ({
     meta: [
-      { title: "الشفافية — سَكَن كريم" },
+      { title: "الشفافية — مَأوَى" },
       { name: "description", content: "لوحة شفافية علنية: إجمالي التبرعات، سجل التبرعات الأخير، والحملات المكتملة." },
-      { property: "og:title", content: "الشفافية — سَكَن كريم" },
+      { property: "og:title", content: "الشفافية — مَأوَى" },
       { property: "og:description", content: "سجل تبرعات علني وأرقام مباشرة من قاعدة بيانات المنصة." },
     ],
   }),

@@ -10,9 +10,9 @@ const qo = queryOptions({ queryKey: ["stories"], queryFn: () => listStories() })
 export const Route = createFileRoute("/stories")({
   head: () => ({
     meta: [
-      { title: "قصص نجاح — سَكَن كريم" },
+      { title: "قصص نجاح — مَأوَى" },
       { name: "description", content: "قصص حقيقية لأسر استعادت سكناً كريماً بفضل تبرعاتكم." },
-      { property: "og:title", content: "قصص نجاح — سَكَن كريم" },
+      { property: "og:title", content: "قصص نجاح — مَأوَى" },
       { property: "og:description", content: "قبل وبعد — أثر ملموس على أرض الواقع." },
     ],
   }),

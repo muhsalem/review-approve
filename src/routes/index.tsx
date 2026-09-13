@@ -14,10 +14,10 @@ const partnersQO = queryOptions({ queryKey: ["partners"], queryFn: () => listPar
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "سَكَن كريم — منصة تكافلية عالمية للسكن الكريم" },
+      { title: "مَأوَى — منصة تكافلية عالمية للسكن الكريم" },
       { name: "description", content: "منصة تكافلية عالمية للتبرع لمشاريع بناء وترميم المنازل، كفالة إيجار الأسر المتعففة، وإغاثة المتضررين — بشفافية كاملة." },
-      { property: "og:title", content: "سَكَن كريم — منصة تكافلية عالمية" },
-      { property: "og:description", content: "تبرع لبناء سكن كريم للأسر المحتاجة حول العالم بشفافية وحوكمة." },
+      { property: "og:title", content: "مَأوَى — منصة تكافلية عالمية" },
+      { property: "og:description", content: "تبرع لبناء مَأوَى للأسر المحتاجة حول العالم بشفافية وحوكمة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -53,7 +53,7 @@ function HomePage() {
               <SparklesIcon className="h-3.5 w-3.5" /> منصة موثّقة · حوكمة شرعية · بيانات حقيقية
             </span>
             <h1 className="text-4xl md:text-6xl font-black leading-tight">
-              سَكَن كريم لكل أسرة<br />في كل بقعة
+              مَأوَى لكل أسرة<br />في كل بقعة
             </h1>
             <p className="mt-6 text-lg md:text-xl opacity-90 max-w-2xl mx-auto">
               منصة تكافلية عالمية لبناء وترميم المنازل، كفالة الإيجار، وإغاثة المتضررين.

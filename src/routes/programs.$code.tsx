@@ -10,9 +10,9 @@ import { subprogramsFor, categoryLabelAr } from "@/lib/subprograms";
 export const Route = createFileRoute("/programs/$code")({
   head: ({ params }) => ({
     meta: [
-      { title: `برنامج ${params.code} — سَكَن كريم` },
+      { title: `برنامج ${params.code} — مَأوَى` },
       { name: "description", content: "تفاصيل البرنامج: البرامج الفرعية، سقف الدعم، مدة الاستجابة، وشروط التقديم." },
-      { property: "og:title", content: `برنامج ${params.code} — سَكَن كريم` },
+      { property: "og:title", content: `برنامج ${params.code} — مَأوَى` },
       { property: "og:description", content: "تفاصيل البرنامج وشروط التقديم وطرق الدعم." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

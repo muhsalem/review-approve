@@ -19,9 +19,9 @@ const CATEGORY_LABELS: Record<string, string> = {
 export const Route = createFileRoute("/programs")({
   head: () => ({
     meta: [
-      { title: "برامج الدعم السكني — سَكَن كريم" },
-      { name: "description", content: "تعرّف على برامج سَكَن كريم للدعم السكني: البناء، الترميم، كفالة الإيجار، الإغاثة العاجلة والتمويل الميسّر، وسقف الدعم ومدة الاستجابة لكل برنامج." },
-      { property: "og:title", content: "برامج الدعم السكني — سَكَن كريم" },
+      { title: "برامج الدعم السكني — مَأوَى" },
+      { name: "description", content: "تعرّف على برامج مَأوَى للدعم السكني: البناء، الترميم، كفالة الإيجار، الإغاثة العاجلة والتمويل الميسّر، وسقف الدعم ومدة الاستجابة لكل برنامج." },
+      { property: "og:title", content: "برامج الدعم السكني — مَأوَى" },
       { property: "og:description", content: "برامج متخصصة لكل حالة سكنية، مع سقف دعم ومدة استجابة معلَنة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
