@@ -37,7 +37,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 gap-2">
         <Link to="/" className="flex items-center gap-2 font-bold text-lg text-primary shrink-0">
           <span aria-hidden className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">س</span>
-          <span className="hidden sm:inline">سَكَن كريم</span>
+          <span className="hidden sm:inline">مَأوَى</span>
         </Link>
         <nav className="hidden lg:flex items-center gap-1">
           {NAV.map((n) => (

@@ -11,9 +11,9 @@ const qo = queryOptions({ queryKey: ["faqs"], queryFn: () => listFaqs() });
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "أسئلة شائعة — سَكَن كريم" },
+      { title: "أسئلة شائعة — مَأوَى" },
       { name: "description", content: "إجابات على الأسئلة الأكثر شيوعاً حول التبرع وطلبات المساعدة والشفافية." },
-      { property: "og:title", content: "أسئلة شائعة — سَكَن كريم" },
+      { property: "og:title", content: "أسئلة شائعة — مَأوَى" },
       { property: "og:description", content: "كل ما تحتاج معرفته للبدء." },
     ],
   }),

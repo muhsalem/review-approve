@@ -21,9 +21,9 @@ const CATEGORIES = [
 export const Route = createFileRoute("/campaigns")({
   head: () => ({
     meta: [
-      { title: "الحملات — سَكَن كريم" },
-      { name: "description", content: "استعرض الحملات النشطة والمكتملة على منصة سَكَن كريم." },
-      { property: "og:title", content: "الحملات — سَكَن كريم" },
+      { title: "الحملات — مَأوَى" },
+      { name: "description", content: "استعرض الحملات النشطة والمكتملة على منصة مَأوَى." },
+      { property: "og:title", content: "الحملات — مَأوَى" },
       { property: "og:description", content: "حملات بناء وترميم وكفالة إيجار وإغاثة معتمدة." },
     ],
   }),

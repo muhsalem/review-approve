@@ -12,9 +12,9 @@ import { useSession } from "@/hooks/use-session";
 export const Route = createFileRoute("/vacancies")({
   head: () => ({
     meta: [
-      { title: "بنك الوحدات الشاغرة — سَكَن كريم" },
+      { title: "بنك الوحدات الشاغرة — مَأوَى" },
       { name: "description", content: "سجّل وحدتك السكنية الشاغرة أو تصفّح الوحدات المتاحة للسكن المؤقت والإيجار الاجتماعي والمشاركة، وربطها بالأسر المحتاجة." },
-      { property: "og:title", content: "بنك الوحدات الشاغرة — سَكَن كريم" },
+      { property: "og:title", content: "بنك الوحدات الشاغرة — مَأوَى" },
       { property: "og:description", content: "وحدة مغلقة اليوم قد تكون مأوى أسرة غداً." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

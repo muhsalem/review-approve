@@ -54,12 +54,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "سَكَن كريم — منصة تكافلية عالمية للسكن الكريم" },
+      { title: "مَأوَى — منصة تكافلية عالمية للسكن الكريم" },
       { name: "description", content: "منصة إسلامية دولية للتبرع لمشاريع بناء وترميم المنازل، كفالة إيجار الأسر المتعففة، وإغاثة المتضررين من الكوارث. شفافية كاملة وحوكمة شرعية." },
-      { name: "author", content: "Global Shelter Network" },
+      { name: "author", content: "MA'WA — Humanitarian Housing Platform" },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "سَكَن كريم — منصة تكافلية عالمية" },
-      { property: "og:description", content: "تبرع لبناء سكن كريم للأسر المحتاجة حول العالم بشفافية وحوكمة كاملة." },
+      { property: "og:title", content: "مَأوَى — منصة تكافلية عالمية" },
+      { property: "og:description", content: "تبرع لبناء مَأوَى للأسر المحتاجة حول العالم بشفافية وحوكمة كاملة." },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [

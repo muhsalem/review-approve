@@ -35,9 +35,9 @@ const CATEGORY_LABELS: Record<string, string> = {
 export const Route = createFileRoute("/apply")({
   head: () => ({
     meta: [
-      { title: "طلب مساعدة سكنية — سَكَن كريم" },
+      { title: "طلب مساعدة سكنية — مَأوَى" },
       { name: "description", content: "نموذج طلب مساعدة متكامل يشمل شروط البرنامج واستبيان مؤشر الأمن السكني، ويصل مباشرة لفريق المراجعة." },
-      { property: "og:title", content: "طلب مساعدة سكنية — سَكَن كريم" },
+      { property: "og:title", content: "طلب مساعدة سكنية — مَأوَى" },
       { property: "og:description", content: "قدّم طلبك مع استبيان مؤشر الأمن السكني ليُصنَّف حسب الأولوية." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

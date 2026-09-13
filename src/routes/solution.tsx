@@ -16,7 +16,7 @@ import { OFFER_LABELS } from "@/routes/vacancies";
 export const Route = createFileRoute("/solution")({
   head: () => ({
     meta: [
-      { title: "محرك اختيار الحل السكني — سَكَن كريم" },
+      { title: "محرك اختيار الحل السكني — مَأوَى" },
       { name: "description", content: "أجب عن أسئلة قصيرة لتحديد الحل السكني الأنسب لحالتك: ترميم، دعم إيجار، مشاركة سكن، وحدة شاغرة، تمليك تدريجي أو إيواء طارئ." },
       { property: "og:title", content: "ما الحل السكني الأنسب لحالتك؟" },
       { property: "og:description", content: "لا نعطي شقة للجميع — نحوّل الاحتياج إلى الحل الأنسب." },

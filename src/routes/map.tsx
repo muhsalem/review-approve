@@ -10,9 +10,9 @@ import { categoryLabelAr } from "@/lib/subprograms";
 export const Route = createFileRoute("/map")({
   head: () => ({
     meta: [
-      { title: "خريطة الاحتياج السكني — سَكَن كريم" },
+      { title: "خريطة الاحتياج السكني — مَأوَى" },
       { name: "description", content: "خريطة الاحتياج السكني حسب المحافظة: عدد الأسر، شدة الاحتياج، الوحدات الشاغرة، ونوع التدخل الأنسب لكل منطقة." },
-      { property: "og:title", content: "خريطة الاحتياج السكني — سَكَن كريم" },
+      { property: "og:title", content: "خريطة الاحتياج السكني — مَأوَى" },
       { property: "og:description", content: "من منصة تبرعات إلى منصة ذكاء سكني: أين الاحتياج وما التدخل الأنسب." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

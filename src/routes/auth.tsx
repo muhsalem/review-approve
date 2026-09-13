@@ -9,9 +9,9 @@ import { Toaster } from "sonner";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "تسجيل الدخول — سَكَن كريم" },
-      { name: "description", content: "الدخول أو إنشاء حساب على منصة سَكَن كريم." },
-      { property: "og:title", content: "تسجيل الدخول — سَكَن كريم" },
+      { title: "تسجيل الدخول — مَأوَى" },
+      { name: "description", content: "الدخول أو إنشاء حساب على منصة مَأوَى." },
+      { property: "og:title", content: "تسجيل الدخول — مَأوَى" },
       { property: "og:description", content: "الدخول أو إنشاء حساب." },
     ],
   }),

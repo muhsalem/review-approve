@@ -10,9 +10,9 @@ const qo = queryOptions({ queryKey: ["partners"], queryFn: () => listPartners() 
 export const Route = createFileRoute("/partners")({
   head: () => ({
     meta: [
-      { title: "الشركاء والداعمون — سَكَن كريم" },
+      { title: "الشركاء والداعمون — مَأوَى" },
       { name: "description", content: "شركاؤنا في تحقيق أثر مستدام." },
-      { property: "og:title", content: "الشركاء — سَكَن كريم" },
+      { property: "og:title", content: "الشركاء — مَأوَى" },
       { property: "og:description", content: "منظمات ومؤسسات تعمل معنا." },
     ],
   }),

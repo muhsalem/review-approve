@@ -8,7 +8,7 @@ export function SiteFooter() {
       <Toaster richColors position="top-center" />
       <div className="mx-auto max-w-6xl px-4 py-12 grid gap-8 md:grid-cols-4 text-sm">
         <div className="md:col-span-1">
-          <div className="font-bold text-primary text-lg mb-2">سَكَن كريم</div>
+          <div className="font-bold text-primary text-lg mb-2">مَأوَى</div>
           <p className="text-muted-foreground leading-relaxed">
             منصة تكافلية عالمية للسكن الكريم — بناء، ترميم، كفالة إيجار، وإغاثة كوارث، بشفافية كاملة وحوكمة شرعية.
           </p>
@@ -41,7 +41,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border py-4 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} سَكَن كريم — Global Shelter Network. جميع الأرقام من قاعدة بيانات حية.
+        © {new Date().getFullYear()} مَأوَى — MA'WA — Humanitarian Housing Platform. جميع الأرقام من قاعدة بيانات حية.
       </div>
     </footer>
   );

@@ -19,9 +19,9 @@ const TYPES = [
 export const Route = createFileRoute("/csr")({
   head: () => ({
     meta: [
-      { title: "شراكات الشركات والمسؤولية المجتمعية — سَكَن كريم" },
+      { title: "شراكات الشركات والمسؤولية المجتمعية — مَأوَى" },
       { name: "description", content: "اربط برنامج المسؤولية المجتمعية لشركتك بأثر سكني قابل للقياس: رعاية برامج، تبنّي أسر، تبرع عيني، أو تطوّع الموظفين." },
-      { property: "og:title", content: "شراكات الشركات — سَكَن كريم" },
+      { property: "og:title", content: "شراكات الشركات — مَأوَى" },
       { property: "og:description", content: "شراكات CSR بأثر سكني موثّق وتقارير دورية شفافة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

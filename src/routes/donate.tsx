@@ -14,9 +14,9 @@ export const Route = createFileRoute("/donate")({
   component: DonatePage,
   head: () => ({
     meta: [
-      { title: "تبرّع الآن — سكن كريم" },
+      { title: "تبرّع الآن — مَأوَى" },
       { name: "description", content: "اختر البرنامج والبرنامج الفرعي ووجّه تبرعك إلى حالة سكنية محددة، وتابع أثره مباشرة على صفحة الحملة." },
-      { property: "og:title", content: "تبرّع الآن — سكن كريم" },
+      { property: "og:title", content: "تبرّع الآن — مَأوَى" },
       { property: "og:description", content: "وجّه تبرعك إلى حالة سكنية محددة وتابع أثره." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -5,9 +5,9 @@ import { SiteFooter } from "@/components/site-footer";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "عن المنصة — سَكَن كريم" },
+      { title: "عن المنصة — مَأوَى" },
       { name: "description", content: "من نحن، رسالتنا، ومنهجيتنا في العمل الخيري السكني." },
-      { property: "og:title", content: "عن سَكَن كريم" },
+      { property: "og:title", content: "عن مَأوَى" },
       { property: "og:description", content: "منصة تكافلية عالمية بمنهجية شرعية وحوكمة شفافة." },
     ],
   }),
@@ -15,9 +15,9 @@ export const Route = createFileRoute("/about")({
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <main className="flex-1 mx-auto max-w-3xl px-4 py-12 prose prose-neutral rtl:text-right">
-        <h1 className="text-3xl md:text-4xl font-black text-primary mb-4">عن سَكَن كريم</h1>
+        <h1 className="text-3xl md:text-4xl font-black text-primary mb-4">عن مَأوَى</h1>
         <p className="text-lg text-muted-foreground leading-relaxed">
-          "سَكَن كريم" منصة تكافلية عالمية تربط المتبرعين بمشاريع سكنية موثّقة —
+          "مَأوَى" منصة تكافلية عالمية تربط المتبرعين بمشاريع سكنية موثّقة —
           بناءً، ترميماً، وكفالة إيجار، وإغاثة كوارث — تحت إشراف شرعي مستقل، وبمعمارية شفافة
           تحفظ كرامة المستفيد وأمانة المتبرع.
         </p>

@@ -13,9 +13,9 @@ import { getImpactStats } from "@/lib/vacancies.functions";
 export const Route = createFileRoute("/impact")({
   head: () => ({
     meta: [
-      { title: "لوحة البيانات — مؤشرات سَكَن كريم" },
+      { title: "لوحة البيانات — مؤشرات مَأوَى" },
       { name: "description", content: "لوحة بيانات حيّة: عدد المستفيدين، التبرعات، الوحدات الشاغرة، والحملات — محدّثة تلقائياً من قاعدة بيانات المنصة." },
-      { property: "og:title", content: "لوحة البيانات — مؤشرات سَكَن كريم" },
+      { property: "og:title", content: "لوحة البيانات — مؤشرات مَأوَى" },
       { property: "og:description", content: "أرقام المنصة الحيّة: المستفيدون، التبرعات، الوحدات الشاغرة، والحملات." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

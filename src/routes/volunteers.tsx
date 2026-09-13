@@ -24,9 +24,9 @@ const AVAILABILITY = ["يوم في الأسبوع", "يومان في الأسب�
 export const Route = createFileRoute("/volunteers")({
   head: () => ({
     meta: [
-      { title: "تطوّع معنا — سَكَن كريم" },
-      { name: "description", content: "سجّل كمتطوع في سَكَن كريم: زيارات ميدانية، ترميم، نقل أثاث، دعم نفسي، تصوير حالات، وبرمجة." },
-      { property: "og:title", content: "تطوّع معنا — سَكَن كريم" },
+      { title: "تطوّع معنا — مَأوَى" },
+      { name: "description", content: "سجّل كمتطوع في مَأوَى: زيارات ميدانية، ترميم، نقل أثاث، دعم نفسي، تصوير حالات، وبرمجة." },
+      { property: "og:title", content: "تطوّع معنا — مَأوَى" },
       { property: "og:description", content: "انضم لفريق المتطوعين وساهم في تأمين مسكن آمن لأسرة محتاجة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

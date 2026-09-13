@@ -16,9 +16,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "لوحتي — سَكَن كريم" },
+      { title: "لوحتي — مَأوَى" },
       { name: "description", content: "متابعة تبرعاتي وطلباتي." },
-      { property: "og:title", content: "لوحتي — سَكَن كريم" },
+      { property: "og:title", content: "لوحتي — مَأوَى" },
       { property: "og:description", content: "متابعة تبرعاتي وطلباتي." },
     ],
   }),
