@@ -193,3 +193,97 @@ export const submitApplicationWithHsi = createServerFn({ method: "POST" })
     return { id: row.id, score, band, sla_due_at };
   });
 
+
+// ===== طلب طوارئ سكنية فوري =====
+const emergencySchema = z.object({
+  full_name: z.string().trim().min(2, "الاسم قصير جداً").max(120),
+  phone: z.string().trim().min(6, "رقم التواصل مطلوب").max(30),
+  country: z.string().trim().min(2).max(80).default("مصر"),
+  city: z.string().trim().min(2, "المحافظة/المدينة مطلوبة").max(80),
+  household_size: z.number().int().min(1).max(50).optional(),
+  danger: z.enum(["collapse", "fire", "eviction", "homeless", "flood", "other"]),
+  situation: z.string().trim().min(20, "الرجاء وصف الحالة الطارئة بما لا يقل عن 20 حرفاً").max(4000),
+});
+
+const DANGER_ANSWERS: Record<string, Record<string, number>> = {
+  collapse: { shelter_condition: 4, displacement_risk: 3, health_safety: 3 },
+  fire: { shelter_condition: 4, displacement_risk: 4, health_safety: 4 },
+  eviction: { shelter_condition: 2, displacement_risk: 3, health_safety: 1 },
+  homeless: { shelter_condition: 4, displacement_risk: 4, health_safety: 3 },
+  flood: { shelter_condition: 3, displacement_risk: 3, utilities: 4, health_safety: 3 },
+  other: { shelter_condition: 3, displacement_risk: 3, health_safety: 2 },
+};
+
+export const submitEmergencyCase = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => emergencySchema.parse(i))
+  .handler(async ({ data, context }) => {
+    const base: Record<string, number> = {
+      income: 3,
+      vulnerability: 2,
+      crowding: 2,
+      utilities: 3,
+      ...(DANGER_ANSWERS[data.danger] ?? DANGER_ANSWERS['other']!),
+    };
+    const { score, band, factorScores } = computeHsi(base);
+    const slaDays = Math.min(bandInfo(band).slaDays, 1);
+    const sla_due_at = new Date(Date.now() + slaDays * 86400000).toISOString();
+
+    const { data: program } = await context.supabase
+      .from("programs")
+      .select("id")
+      .eq("code", "emergency_shelter")
+      .maybeSingle();
+
+    const { data: row, error } = await context.supabase
+      .from("applications")
+      .insert({
+        applicant_id: context.userId,
+        full_name: data.full_name,
+        phone: data.phone,
+        country: data.country,
+        city: data.city,
+        household_size: data.household_size ?? null,
+        need_type: "disaster_relief",
+        program_id: program?.id ?? null,
+        situation: `[طلب طوارئ سكنية] ${data.situation}`,
+        hsi_score: score,
+        hsi_band: band,
+        case_stage: "screening",
+        sla_due_at,
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+
+    await context.supabase.from("hsi_assessments").insert({
+      application_id: row.id,
+      actor_id: context.userId,
+      answers: base,
+      factor_scores: factorScores,
+      score,
+      band,
+      notes: "تقدير آلي سريع لحالة طوارئ سكنية",
+    });
+
+    await context.supabase.from("case_events").insert({
+      application_id: row.id,
+      actor_id: context.userId,
+      from_stage: "intake",
+      to_stage: "screening",
+      note: "طلب طوارئ سكنية — تحويل فوري للفرز العاجل",
+    });
+
+    try {
+      await context.supabase.rpc("notify_staff", {
+        _type: "emergency_case",
+        _title: "طلب طوارئ سكنية جديد",
+        _body: `${data.full_name} — ${data.city} — مستوى المؤشر ${score}`,
+        _link: "/admin/applications",
+      });
+    } catch {
+      // الإشعار غير حاسم لنجاح الطلب
+    }
+
+    return { id: row.id, score, band, sla_due_at };
+  });
