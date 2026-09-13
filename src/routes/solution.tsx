@@ -60,6 +60,9 @@ function SolutionPage() {
           مع سبب كل توصية. النتيجة إرشادية وتخضع لمراجعة فريق الحالات.
         </p>
 
+        <EmergencyPanel open={i.emergency} onOpen={() => set("emergency", true)} />
+
+
         <div className="grid gap-8 lg:grid-cols-[380px_1fr]">
           <section className="rounded-2xl border border-border bg-card p-6 space-y-4 h-fit">
             <Q label="وضع المسكن الحالي">
