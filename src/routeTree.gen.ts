@@ -21,6 +21,7 @@ import { Route as MapRouteImport } from './routes/map'
 import { Route as ImpactRouteImport } from './routes/impact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DonateRouteImport } from './routes/donate'
+import { Route as DistributionRouteImport } from './routes/distribution'
 import { Route as CsrRouteImport } from './routes/csr'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
@@ -97,6 +98,11 @@ const FaqRoute = FaqRouteImport.update({
 const DonateRoute = DonateRouteImport.update({
   id: '/donate',
   path: '/donate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DistributionRoute = DistributionRouteImport.update({
+  id: '/distribution',
+  path: '/distribution',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CsrRoute = CsrRouteImport.update({
@@ -196,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/campaigns': typeof CampaignsRouteWithChildren
   '/contact': typeof ContactRoute
   '/csr': typeof CsrRoute
+  '/distribution': typeof DistributionRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
   '/impact': typeof ImpactRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/campaigns': typeof CampaignsRouteWithChildren
   '/contact': typeof ContactRoute
   '/csr': typeof CsrRoute
+  '/distribution': typeof DistributionRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
   '/impact': typeof ImpactRoute
@@ -257,6 +265,7 @@ export interface FileRoutesById {
   '/campaigns': typeof CampaignsRouteWithChildren
   '/contact': typeof ContactRoute
   '/csr': typeof CsrRoute
+  '/distribution': typeof DistributionRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
   '/impact': typeof ImpactRoute
@@ -289,6 +298,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/contact'
     | '/csr'
+    | '/distribution'
     | '/donate'
     | '/faq'
     | '/impact'
@@ -319,6 +329,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/contact'
     | '/csr'
+    | '/distribution'
     | '/donate'
     | '/faq'
     | '/impact'
@@ -349,6 +360,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/contact'
     | '/csr'
+    | '/distribution'
     | '/donate'
     | '/faq'
     | '/impact'
@@ -381,6 +393,7 @@ export interface RootRouteChildren {
   CampaignsRoute: typeof CampaignsRouteWithChildren
   ContactRoute: typeof ContactRoute
   CsrRoute: typeof CsrRoute
+  DistributionRoute: typeof DistributionRoute
   DonateRoute: typeof DonateRoute
   FaqRoute: typeof FaqRoute
   ImpactRoute: typeof ImpactRoute
@@ -479,6 +492,13 @@ declare module '@tanstack/react-router' {
       path: '/donate'
       fullPath: '/donate'
       preLoaderRoute: typeof DonateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/distribution': {
+      id: '/distribution'
+      path: '/distribution'
+      fullPath: '/distribution'
+      preLoaderRoute: typeof DistributionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/csr': {
@@ -668,6 +688,7 @@ const rootRouteChildren: RootRouteChildren = {
   CampaignsRoute: CampaignsRouteWithChildren,
   ContactRoute: ContactRoute,
   CsrRoute: CsrRoute,
+  DistributionRoute: DistributionRoute,
   DonateRoute: DonateRoute,
   FaqRoute: FaqRoute,
   ImpactRoute: ImpactRoute,
