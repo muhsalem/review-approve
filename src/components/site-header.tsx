@@ -19,6 +19,7 @@ const NAV = [
   { to: "/volunteers", label: "تطوّع", icon: HeartHandshakeIcon },
   { to: "/csr", label: "شراكات الشركات", icon: ShieldCheckIcon },
   { to: "/impact", label: "لوحة البيانات", icon: ShieldCheckIcon },
+  { to: "/distribution", label: "أين تذهب تبرعاتك", icon: ShieldCheckIcon },
   { to: "/transparency", label: "الشفافية", icon: ShieldCheckIcon },
 ] as const;
 
