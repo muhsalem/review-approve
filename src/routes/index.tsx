@@ -111,6 +111,35 @@ function HomePage() {
           </section>
         )}
 
+        {/* How we work */}
+        <section className="mx-auto max-w-6xl px-4 pb-4">
+          <h2 className="text-2xl md:text-3xl font-bold text-center mb-3">كيف نعمل؟</h2>
+          <p className="text-center text-sm text-muted-foreground mb-10 max-w-2xl mx-auto">
+            ست مراحل واضحة من لحظة الطلب حتى تسليم المأوى وتوثيق الأثر.
+          </p>
+          <ol className="grid gap-4 md:grid-cols-3">
+            {[
+              { t: "الطلب", d: "تتقدّم الأسرة بطلب مع بيانات سكنها الحالي وصور المنزل." },
+              { t: "التقييم", d: "يُحتسب مؤشر الأمن السكني (HSI) لترتيب الحالات بالأولوية لا بالأسبقية." },
+              { t: "التحقق الميداني", d: "زيارة ميدانية وتوثيق للحالة قبل أي اعتماد." },
+              { t: "اختيار الحل", d: "بناء أو ترميم أو كفالة إيجار أو وحدة شاغرة، حسب الأنسب للأسرة." },
+              { t: "التمويل والتنفيذ", d: "تُحجز التبرعات للحالة وتُصرف مباشرة للمقاول أو المالك." },
+              { t: "التسليم والأثر", d: "تسليم المأوى مع فواتير وصور قبل وبعد في السجل العلني." },
+            ].map((s, i) => (
+              <li key={s.t} className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary font-black mb-3">{i + 1}</span>
+                <h3 className="font-bold mb-1">{s.t}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{s.d}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-8 text-center">
+            <Link to="/distribution" className="text-primary text-sm font-semibold hover:underline inline-flex items-center gap-1">
+              أين تذهب تبرعاتك؟ <ArrowLeftIcon className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
+
         {/* Pillars */}
         <section className="bg-muted/30 border-y border-border">
           <div className="mx-auto max-w-6xl px-4 py-16">
