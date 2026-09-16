@@ -774,6 +774,194 @@ export type Database = {
         }
         Relationships: []
       }
+      partner_documents: {
+        Row: {
+          created_at: string
+          doc_type: string
+          expires_on: string | null
+          id: string
+          partner_id: string
+          review_status: Database["public"]["Enums"]["verification_status"]
+          reviewer_notes: string | null
+          storage_path: string
+          title: string
+          updated_at: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          doc_type: string
+          expires_on?: string | null
+          id?: string
+          partner_id: string
+          review_status?: Database["public"]["Enums"]["verification_status"]
+          reviewer_notes?: string | null
+          storage_path: string
+          title: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          doc_type?: string
+          expires_on?: string | null
+          id?: string
+          partner_id?: string
+          review_status?: Database["public"]["Enums"]["verification_status"]
+          reviewer_notes?: string | null
+          storage_path?: string
+          title?: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_documents_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_past_projects: {
+        Row: {
+          completed_on: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string | null
+          id: string
+          location: string | null
+          outcome: string | null
+          partner_id: string
+          started_on: string | null
+          title: string
+          updated_at: string
+          value_amount: number | null
+        }
+        Insert: {
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          id?: string
+          location?: string | null
+          outcome?: string | null
+          partner_id: string
+          started_on?: string | null
+          title: string
+          updated_at?: string
+          value_amount?: number | null
+        }
+        Update: {
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          id?: string
+          location?: string | null
+          outcome?: string | null
+          partner_id?: string
+          started_on?: string | null
+          title?: string
+          updated_at?: string
+          value_amount?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_past_projects_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_resource_allocations: {
+        Row: {
+          application_id: string | null
+          campaign_id: string | null
+          committed_at: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          delivered_at: string | null
+          description: string
+          id: string
+          notes: string | null
+          partner_id: string
+          quantity: number | null
+          resource_kind: Database["public"]["Enums"]["resource_kind"]
+          status: Database["public"]["Enums"]["resource_status"]
+          unit: string | null
+          updated_at: string
+          value_amount: number | null
+        }
+        Insert: {
+          application_id?: string | null
+          campaign_id?: string | null
+          committed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          delivered_at?: string | null
+          description: string
+          id?: string
+          notes?: string | null
+          partner_id: string
+          quantity?: number | null
+          resource_kind: Database["public"]["Enums"]["resource_kind"]
+          status?: Database["public"]["Enums"]["resource_status"]
+          unit?: string | null
+          updated_at?: string
+          value_amount?: number | null
+        }
+        Update: {
+          application_id?: string | null
+          campaign_id?: string | null
+          committed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          delivered_at?: string | null
+          description?: string
+          id?: string
+          notes?: string | null
+          partner_id?: string
+          quantity?: number | null
+          resource_kind?: Database["public"]["Enums"]["resource_kind"]
+          status?: Database["public"]["Enums"]["resource_status"]
+          unit?: string | null
+          updated_at?: string
+          value_amount?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_resource_allocations_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_resource_allocations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_resource_allocations_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partners: {
         Row: {
           created_at: string
@@ -806,6 +994,92 @@ export type Database = {
           website_url?: string | null
         }
         Relationships: []
+      }
+      partners_directory: {
+        Row: {
+          city: string | null
+          compliance_score: number | null
+          contact_name: string | null
+          created_at: string
+          created_by: string | null
+          csr_partnership_id: string | null
+          email: string | null
+          experience_years: number | null
+          governorate: string | null
+          id: string
+          kind: Database["public"]["Enums"]["partner_kind"]
+          name: string
+          notes: string | null
+          performance_score: number | null
+          phone: string | null
+          registration_number: string | null
+          specializations: string[]
+          tax_number: string | null
+          updated_at: string
+          verification_status: Database["public"]["Enums"]["verification_status"]
+          verified_at: string | null
+          verified_by: string | null
+          website_url: string | null
+        }
+        Insert: {
+          city?: string | null
+          compliance_score?: number | null
+          contact_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          csr_partnership_id?: string | null
+          email?: string | null
+          experience_years?: number | null
+          governorate?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["partner_kind"]
+          name: string
+          notes?: string | null
+          performance_score?: number | null
+          phone?: string | null
+          registration_number?: string | null
+          specializations?: string[]
+          tax_number?: string | null
+          updated_at?: string
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+          website_url?: string | null
+        }
+        Update: {
+          city?: string | null
+          compliance_score?: number | null
+          contact_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          csr_partnership_id?: string | null
+          email?: string | null
+          experience_years?: number | null
+          governorate?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["partner_kind"]
+          name?: string
+          notes?: string | null
+          performance_score?: number | null
+          phone?: string | null
+          registration_number?: string | null
+          specializations?: string[]
+          tax_number?: string | null
+          updated_at?: string
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+          website_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partners_directory_csr_partnership_id_fkey"
+            columns: ["csr_partnership_id"]
+            isOneToOne: false
+            referencedRelation: "csr_partnerships"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -1294,6 +1568,20 @@ export type Database = {
         | "on_hold"
       donation_status: "pending" | "succeeded" | "failed" | "refunded"
       hsi_band: "emergency" | "critical" | "high" | "medium" | "low"
+      partner_kind:
+        | "contractor"
+        | "supplier"
+        | "engineering_office"
+        | "institutional_partner"
+        | "csr_company"
+      resource_kind: "financial" | "in_kind" | "professional"
+      resource_status:
+        | "planned"
+        | "reserved"
+        | "in_progress"
+        | "delivered"
+        | "verified"
+        | "cancelled"
       vacancy_offer:
         | "free"
         | "subsidized"
@@ -1301,6 +1589,12 @@ export type Database = {
         | "temporary"
         | "shared"
       vacancy_status: "pending" | "approved" | "matched" | "withdrawn"
+      verification_status:
+        | "draft"
+        | "under_review"
+        | "verified"
+        | "rejected"
+        | "suspended"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1462,6 +1756,22 @@ export const Constants = {
       ],
       donation_status: ["pending", "succeeded", "failed", "refunded"],
       hsi_band: ["emergency", "critical", "high", "medium", "low"],
+      partner_kind: [
+        "contractor",
+        "supplier",
+        "engineering_office",
+        "institutional_partner",
+        "csr_company",
+      ],
+      resource_kind: ["financial", "in_kind", "professional"],
+      resource_status: [
+        "planned",
+        "reserved",
+        "in_progress",
+        "delivered",
+        "verified",
+        "cancelled",
+      ],
       vacancy_offer: [
         "free",
         "subsidized",
@@ -1470,6 +1780,13 @@ export const Constants = {
         "shared",
       ],
       vacancy_status: ["pending", "approved", "matched", "withdrawn"],
+      verification_status: [
+        "draft",
+        "under_review",
+        "verified",
+        "rejected",
+        "suspended",
+      ],
     },
   },
 } as const
