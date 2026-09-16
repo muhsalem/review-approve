@@ -36,6 +36,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminVacanciesRouteImport } from './routes/_authenticated/admin/vacancies'
+import { Route as AuthenticatedAdminPartnersRouteImport } from './routes/_authenticated/admin/partners'
 import { Route as AuthenticatedAdminNewCampaignRouteImport } from './routes/_authenticated/admin/new-campaign'
 import { Route as AuthenticatedAdminApplicationsRouteImport } from './routes/_authenticated/admin/applications'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
@@ -175,6 +176,12 @@ const AuthenticatedAdminVacanciesRoute =
     path: '/vacancies',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminPartnersRoute =
+  AuthenticatedAdminPartnersRouteImport.update({
+    id: '/partners',
+    path: '/partners',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminNewCampaignRoute =
   AuthenticatedAdminNewCampaignRouteImport.update({
     id: '/new-campaign',
@@ -222,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/admin/new-campaign': typeof AuthenticatedAdminNewCampaignRoute
+  '/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -252,6 +260,7 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/admin/new-campaign': typeof AuthenticatedAdminNewCampaignRoute
+  '/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
@@ -285,6 +294,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/_authenticated/admin/new-campaign': typeof AuthenticatedAdminNewCampaignRoute
+  '/_authenticated/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/_authenticated/admin/vacancies': typeof AuthenticatedAdminVacanciesRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/applications'
     | '/admin/new-campaign'
+    | '/admin/partners'
     | '/admin/vacancies'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -348,6 +359,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/applications'
     | '/admin/new-campaign'
+    | '/admin/partners'
     | '/admin/vacancies'
     | '/admin'
   id:
@@ -380,6 +392,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/applications'
     | '/_authenticated/admin/new-campaign'
+    | '/_authenticated/admin/partners'
     | '/_authenticated/admin/vacancies'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
@@ -599,6 +612,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVacanciesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/partners': {
+      id: '/_authenticated/admin/partners'
+      path: '/partners'
+      fullPath: '/admin/partners'
+      preLoaderRoute: typeof AuthenticatedAdminPartnersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/new-campaign': {
       id: '/_authenticated/admin/new-campaign'
       path: '/new-campaign'
@@ -627,6 +647,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAnalyticsRoute: typeof AuthenticatedAdminAnalyticsRoute
   AuthenticatedAdminApplicationsRoute: typeof AuthenticatedAdminApplicationsRoute
   AuthenticatedAdminNewCampaignRoute: typeof AuthenticatedAdminNewCampaignRoute
+  AuthenticatedAdminPartnersRoute: typeof AuthenticatedAdminPartnersRoute
   AuthenticatedAdminVacanciesRoute: typeof AuthenticatedAdminVacanciesRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
@@ -635,6 +656,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAnalyticsRoute: AuthenticatedAdminAnalyticsRoute,
   AuthenticatedAdminApplicationsRoute: AuthenticatedAdminApplicationsRoute,
   AuthenticatedAdminNewCampaignRoute: AuthenticatedAdminNewCampaignRoute,
+  AuthenticatedAdminPartnersRoute: AuthenticatedAdminPartnersRoute,
   AuthenticatedAdminVacanciesRoute: AuthenticatedAdminVacanciesRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
