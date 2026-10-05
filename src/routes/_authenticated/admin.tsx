@@ -35,6 +35,8 @@ function AdminLayout() {
             <AdminLink to="/admin">الحملات</AdminLink>
             <AdminLink to="/admin/applications">الطلبات</AdminLink>
             <AdminLink to="/admin/vacancies">الوحدات الشاغرة</AdminLink>
+            <AdminLink to="/admin/partners">المقاولون والشركاء</AdminLink>
+            <AdminLink to="/admin/resources">توزيع الموارد</AdminLink>
             <AdminLink to="/admin/analytics">المؤشرات</AdminLink>
             <AdminLink to="/admin/new-campaign">حملة جديدة</AdminLink>
           </nav>
