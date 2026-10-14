@@ -20,6 +20,7 @@ import { Route as CsrRouteImport } from './routes/csr'
 import { Route as DistributionRouteImport } from './routes/distribution'
 import { Route as DonateRouteImport } from './routes/donate'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as HowWeWorkRouteImport } from './routes/how-we-work'
 import { Route as ImpactRouteImport } from './routes/impact'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as PartnersRouteImport } from './routes/partners'
@@ -94,6 +95,11 @@ const DonateRoute = DonateRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowWeWorkRoute = HowWeWorkRouteImport.update({
+  id: '/how-we-work',
+  path: '/how-we-work',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImpactRoute = ImpactRouteImport.update({
@@ -219,6 +225,7 @@ export interface FileRoutesByFullPath {
   '/distribution': typeof DistributionRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
+  '/how-we-work': typeof HowWeWorkRoute
   '/impact': typeof ImpactRoute
   '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
@@ -252,6 +259,7 @@ export interface FileRoutesByTo {
   '/distribution': typeof DistributionRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
+  '/how-we-work': typeof HowWeWorkRoute
   '/impact': typeof ImpactRoute
   '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
@@ -286,6 +294,7 @@ export interface FileRoutesById {
   '/distribution': typeof DistributionRoute
   '/donate': typeof DonateRoute
   '/faq': typeof FaqRoute
+  '/how-we-work': typeof HowWeWorkRoute
   '/impact': typeof ImpactRoute
   '/map': typeof MapRoute
   '/partners': typeof PartnersRoute
@@ -321,6 +330,7 @@ export interface FileRouteTypes {
     | '/distribution'
     | '/donate'
     | '/faq'
+    | '/how-we-work'
     | '/impact'
     | '/map'
     | '/partners'
@@ -354,6 +364,7 @@ export interface FileRouteTypes {
     | '/distribution'
     | '/donate'
     | '/faq'
+    | '/how-we-work'
     | '/impact'
     | '/map'
     | '/partners'
@@ -387,6 +398,7 @@ export interface FileRouteTypes {
     | '/distribution'
     | '/donate'
     | '/faq'
+    | '/how-we-work'
     | '/impact'
     | '/map'
     | '/partners'
@@ -422,6 +434,7 @@ export interface RootRouteChildren {
   DistributionRoute: typeof DistributionRoute
   DonateRoute: typeof DonateRoute
   FaqRoute: typeof FaqRoute
+  HowWeWorkRoute: typeof HowWeWorkRoute
   ImpactRoute: typeof ImpactRoute
   MapRoute: typeof MapRoute
   PartnersRoute: typeof PartnersRoute
@@ -511,6 +524,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-we-work': {
+      id: '/how-we-work'
+      path: '/how-we-work'
+      fullPath: '/how-we-work'
+      preLoaderRoute: typeof HowWeWorkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/impact': {
@@ -735,6 +755,7 @@ const rootRouteChildren: RootRouteChildren = {
   DistributionRoute: DistributionRoute,
   DonateRoute: DonateRoute,
   FaqRoute: FaqRoute,
+  HowWeWorkRoute: HowWeWorkRoute,
   ImpactRoute: ImpactRoute,
   MapRoute: MapRoute,
   PartnersRoute: PartnersRoute,

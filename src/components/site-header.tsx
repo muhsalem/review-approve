@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useSession } from "@/hooks/use-session";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationsBell } from "@/components/notifications-bell";
+import logoIcon from "@/assets/mawa-logo-icon.png";
 
 const NAV = [
   { to: "/", label: "الرئيسية", icon: HomeIcon },
+  { to: "/how-we-work", label: "كيف نعمل؟", icon: SparklesIcon },
   { to: "/campaigns", label: "الحملات", icon: HeartHandshakeIcon },
   { to: "/programs", label: "البرامج", icon: ShieldCheckIcon },
   { to: "/solution", label: "الحل الأنسب", icon: SparklesIcon },
@@ -36,9 +38,12 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 gap-2">
-        <Link to="/" className="flex items-center gap-2 font-bold text-lg text-primary shrink-0">
-          <span aria-hidden className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">س</span>
-          <span className="hidden sm:inline">مَأوَى</span>
+        <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="مَأوَى — الرئيسية">
+          <img src={logoIcon} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+          <span className="hidden sm:flex flex-col leading-none">
+            <span className="font-black text-lg text-primary">مَأوَى</span>
+            <span className="text-[10px] font-semibold tracking-[0.2em] text-muted-foreground" dir="ltr">MA'WA</span>
+          </span>
         </Link>
         <nav className="hidden lg:flex items-center gap-1">
           {NAV.map((n) => (
