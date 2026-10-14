@@ -47,23 +47,27 @@ function HomePage() {
       <SiteHeader />
       <main className="flex-1">
         {/* Hero */}
-        <section className="relative overflow-hidden text-primary-foreground" style={{ background: "var(--gradient-hero)" }}>
-          <div className="mx-auto max-w-6xl px-4 py-20 md:py-28 text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 backdrop-blur px-3 py-1 text-xs font-semibold mb-5">
-              <SparklesIcon className="h-3.5 w-3.5" /> منصة موثّقة · حوكمة شرعية · بيانات حقيقية
-            </span>
-            <h1 className="text-4xl md:text-6xl font-black leading-tight">
-              مَأوَى لكل أسرة<br />في كل بقعة
-            </h1>
-            <p className="mt-6 text-lg md:text-xl opacity-90 max-w-2xl mx-auto">
-              منصة تكافلية عالمية لبناء وترميم المنازل، كفالة الإيجار، وإغاثة المتضررين.
-              كل ريال يذهب لمستفيد موثّق، بتقارير علنية.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/campaigns" className="rounded-lg bg-background text-primary px-6 py-3 font-bold hover:bg-background/90 transition">استعرض الحملات</Link>
-              <Link to="/apply" className="rounded-lg border border-primary-foreground/40 px-6 py-3 font-semibold hover:bg-primary-foreground/10 transition">تقديم طلب مساعدة</Link>
-              <Link to="/zakat" className="rounded-lg border border-primary-foreground/40 px-6 py-3 font-semibold hover:bg-primary-foreground/10 transition">حاسبة الزكاة</Link>
+        <section className="relative overflow-hidden border-b border-border" style={{ background: "var(--gradient-sand)" }}>
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-[1.3fr_1fr] md:py-24">
+            <div className="text-center md:text-start">
+              <span className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
+                <SparklesIcon className="h-3.5 w-3.5" /> منصة الإسكان الإنساني · Humanitarian Housing Platform
+              </span>
+              <h1 className="text-4xl font-black leading-tight text-primary md:text-6xl">
+                مَأوَى...<br />حيث يبدأ الأمان
+              </h1>
+              <p className="mt-2 text-sm font-semibold tracking-wide text-muted-foreground" dir="ltr">MA'WA... where safety begins</p>
+              <p className="mt-6 max-w-xl text-lg text-foreground/80 md:mx-0 mx-auto">
+                نربط الأسر المحتاجة بالمتبرعين والشركاء والمقاولين الموثّقين لبناء وترميم سكن آمن وكريم، بشفافية كاملة.
+              </p>
             </div>
+            <img src={heroLogo} alt="شعار مَأوَى" width={480} height={480} className="mx-auto h-56 w-auto md:h-72" />
+          </div>
+          <div className="mx-auto grid max-w-6xl gap-3 px-4 pb-14 sm:grid-cols-2 lg:grid-cols-4">
+            <HeroCta to="/apply" title="اطلب مساعدة سكنية" body="قدّم طلبًا لأسرتك بخصوصية تامة." primary />
+            <HeroCta to="/donate" title="ساهم في مأوى" body="تبرّع لمشروع أو بند محدد." />
+            <HeroCta to="/campaigns" title="استكشف المشروعات" body="تابع المشاريع ومراحل تنفيذها." />
+            <HeroCta to="/csr" title="كن شريكًا" body="للشركات والمقاولين والمؤسسات." />
           </div>
         </section>
 
