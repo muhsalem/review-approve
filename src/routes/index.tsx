@@ -5,6 +5,19 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { getTransparencyStats, listActiveCampaigns } from "@/lib/campaigns.functions";
 import { listStories, listPartners } from "@/lib/content.functions";
+import { HowWeWorkSteps } from "@/components/how-we-work-steps";
+import heroLogo from "@/assets/mawa-logo-a.png";
+
+function HeroCta({ to, title, body, primary }: { to: "/apply" | "/donate" | "/campaigns" | "/csr"; title: string; body: string; primary?: boolean }) {
+  return (
+    <Link to={to} className={`group rounded-2xl border p-5 transition-shadow hover:shadow-[var(--shadow-elevated)] ${primary ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}>
+      <div className="flex items-center justify-between font-bold">
+        {title} <ArrowLeftIcon className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+      </div>
+      <p className={`mt-1 text-sm ${primary ? "opacity-90" : "text-muted-foreground"}`}>{body}</p>
+    </Link>
+  );
+}
 
 const statsQO = queryOptions({ queryKey: ["transparency-stats"], queryFn: () => getTransparencyStats() });
 const campQO = queryOptions({ queryKey: ["campaigns", "active"], queryFn: () => listActiveCampaigns() });
@@ -121,23 +134,11 @@ function HomePage() {
           <p className="text-center text-sm text-muted-foreground mb-10 max-w-2xl mx-auto">
             ست مراحل واضحة من لحظة الطلب حتى تسليم المأوى وتوثيق الأثر.
           </p>
-          <ol className="grid gap-4 md:grid-cols-3">
-            {[
-              { t: "الطلب", d: "تتقدّم الأسرة بطلب مع بيانات سكنها الحالي وصور المنزل." },
-              { t: "التقييم", d: "يُحتسب مؤشر الأمن السكني (HSI) لترتيب الحالات بالأولوية لا بالأسبقية." },
-              { t: "التحقق الميداني", d: "زيارة ميدانية وتوثيق للحالة قبل أي اعتماد." },
-              { t: "اختيار الحل", d: "بناء أو ترميم أو كفالة إيجار أو وحدة شاغرة، حسب الأنسب للأسرة." },
-              { t: "التمويل والتنفيذ", d: "تُحجز التبرعات للحالة وتُصرف مباشرة للمقاول أو المالك." },
-              { t: "التسليم والأثر", d: "تسليم المأوى مع فواتير وصور قبل وبعد في السجل العلني." },
-            ].map((s, i) => (
-              <li key={s.t} className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary font-black mb-3">{i + 1}</span>
-                <h3 className="font-bold mb-1">{s.t}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{s.d}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-8 text-center">
+          <HowWeWorkSteps />
+          <div className="mt-8 flex flex-wrap justify-center gap-6">
+            <Link to="/how-we-work" className="text-primary text-sm font-semibold hover:underline inline-flex items-center gap-1">
+              تفاصيل كيف نعمل <ArrowLeftIcon className="h-4 w-4 rtl:rotate-0 ltr:rotate-180" />
+            </Link>
             <Link to="/distribution" className="text-primary text-sm font-semibold hover:underline inline-flex items-center gap-1">
               أين تذهب تبرعاتك؟ <ArrowLeftIcon className="h-4 w-4" />
             </Link>
