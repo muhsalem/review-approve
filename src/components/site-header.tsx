@@ -45,12 +45,12 @@ export function SiteHeader() {
             <span className="text-[10px] font-semibold tracking-[0.2em] text-muted-foreground" dir="ltr">MA'WA</span>
           </span>
         </Link>
-        <nav className="hidden lg:flex items-center gap-1">
-          {NAV.map((n) => (
+        <nav className="hidden xl:flex items-center gap-1 min-w-0">
+          {NAV.slice(0, 7).map((n) => (
             <Link
               key={n.to}
               to={n.to}
-              className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors"
+              className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors"
               activeProps={{ className: "rounded-md px-3 py-2 text-sm font-semibold text-primary bg-accent" }}
               activeOptions={{ exact: n.to === "/" }}
             >
@@ -77,13 +77,13 @@ export function SiteHeader() {
               <LogInIcon className="h-4 w-4" /> دخول
             </Link>
           )}
-          <button onClick={() => setOpen((o) => !o)} className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent" aria-label="القائمة">
+          <button onClick={() => setOpen((o) => !o)} className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent" aria-label="القائمة">
             {open ? <XIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
           </button>
         </div>
       </div>
       {open && (
-        <nav className="lg:hidden border-t border-border bg-background">
+        <nav className="border-t border-border bg-background">
           <div className="mx-auto max-w-6xl px-4 py-2 flex flex-col">
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)}
