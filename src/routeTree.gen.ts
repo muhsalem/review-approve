@@ -26,6 +26,7 @@ import { Route as MapRouteImport } from './routes/map'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as ProgramsRouteImport } from './routes/programs'
 import { Route as SolutionRouteImport } from './routes/solution'
+import { Route as StoreRouteImport } from './routes/store'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as TransparencyRouteImport } from './routes/transparency'
 import { Route as VacanciesRouteImport } from './routes/vacancies'
@@ -34,6 +35,7 @@ import { Route as ZakatRouteImport } from './routes/zakat'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as CampaignsSlugRouteImport } from './routes/campaigns.$slug'
+import { Route as ProductHandleRouteImport } from './routes/product.$handle'
 import { Route as ProgramsCodeRouteImport } from './routes/programs.$code'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
@@ -127,6 +129,11 @@ const SolutionRoute = SolutionRouteImport.update({
   path: '/solution',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StoreRoute = StoreRouteImport.update({
+  id: '/store',
+  path: '/store',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoriesRoute = StoriesRouteImport.update({
   id: '/stories',
   path: '/stories',
@@ -166,6 +173,11 @@ const CampaignsSlugRoute = CampaignsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => CampaignsRoute,
+} as any)
+const ProductHandleRoute = ProductHandleRouteImport.update({
+  id: '/product/$handle',
+  path: '/product/$handle',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProgramsCodeRoute = ProgramsCodeRouteImport.update({
   id: '/$code',
@@ -231,6 +243,7 @@ export interface FileRoutesByFullPath {
   '/partners': typeof PartnersRoute
   '/programs': typeof ProgramsRouteWithChildren
   '/solution': typeof SolutionRoute
+  '/store': typeof StoreRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
@@ -239,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/campaigns/$slug': typeof CampaignsSlugRoute
+  '/product/$handle': typeof ProductHandleRoute
   '/programs/$code': typeof ProgramsCodeRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
@@ -265,6 +279,7 @@ export interface FileRoutesByTo {
   '/partners': typeof PartnersRoute
   '/programs': typeof ProgramsRouteWithChildren
   '/solution': typeof SolutionRoute
+  '/store': typeof StoreRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
@@ -272,6 +287,7 @@ export interface FileRoutesByTo {
   '/zakat': typeof ZakatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/campaigns/$slug': typeof CampaignsSlugRoute
+  '/product/$handle': typeof ProductHandleRoute
   '/programs/$code': typeof ProgramsCodeRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
@@ -300,6 +316,7 @@ export interface FileRoutesById {
   '/partners': typeof PartnersRoute
   '/programs': typeof ProgramsRouteWithChildren
   '/solution': typeof SolutionRoute
+  '/store': typeof StoreRoute
   '/stories': typeof StoriesRoute
   '/transparency': typeof TransparencyRoute
   '/vacancies': typeof VacanciesRoute
@@ -308,6 +325,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/campaigns/$slug': typeof CampaignsSlugRoute
+  '/product/$handle': typeof ProductHandleRoute
   '/programs/$code': typeof ProgramsCodeRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/applications': typeof AuthenticatedAdminApplicationsRoute
@@ -336,6 +354,7 @@ export interface FileRouteTypes {
     | '/partners'
     | '/programs'
     | '/solution'
+    | '/store'
     | '/stories'
     | '/transparency'
     | '/vacancies'
@@ -344,6 +363,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/dashboard'
     | '/campaigns/$slug'
+    | '/product/$handle'
     | '/programs/$code'
     | '/admin/analytics'
     | '/admin/applications'
@@ -370,6 +390,7 @@ export interface FileRouteTypes {
     | '/partners'
     | '/programs'
     | '/solution'
+    | '/store'
     | '/stories'
     | '/transparency'
     | '/vacancies'
@@ -377,6 +398,7 @@ export interface FileRouteTypes {
     | '/zakat'
     | '/dashboard'
     | '/campaigns/$slug'
+    | '/product/$handle'
     | '/programs/$code'
     | '/admin/analytics'
     | '/admin/applications'
@@ -404,6 +426,7 @@ export interface FileRouteTypes {
     | '/partners'
     | '/programs'
     | '/solution'
+    | '/store'
     | '/stories'
     | '/transparency'
     | '/vacancies'
@@ -412,6 +435,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/campaigns/$slug'
+    | '/product/$handle'
     | '/programs/$code'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/applications'
@@ -440,11 +464,13 @@ export interface RootRouteChildren {
   PartnersRoute: typeof PartnersRoute
   ProgramsRoute: typeof ProgramsRouteWithChildren
   SolutionRoute: typeof SolutionRoute
+  StoreRoute: typeof StoreRoute
   StoriesRoute: typeof StoriesRoute
   TransparencyRoute: typeof TransparencyRoute
   VacanciesRoute: typeof VacanciesRoute
   VolunteersRoute: typeof VolunteersRoute
   ZakatRoute: typeof ZakatRoute
+  ProductHandleRoute: typeof ProductHandleRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -568,6 +594,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SolutionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/store': {
+      id: '/store'
+      path: '/store'
+      fullPath: '/store'
+      preLoaderRoute: typeof StoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stories': {
       id: '/stories'
       path: '/stories'
@@ -623,6 +656,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/campaigns/$slug'
       preLoaderRoute: typeof CampaignsSlugRouteImport
       parentRoute: typeof CampaignsRoute
+    }
+    '/product/$handle': {
+      id: '/product/$handle'
+      path: '/product/$handle'
+      fullPath: '/product/$handle'
+      preLoaderRoute: typeof ProductHandleRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/programs/$code': {
       id: '/programs/$code'
@@ -761,11 +801,13 @@ const rootRouteChildren: RootRouteChildren = {
   PartnersRoute: PartnersRoute,
   ProgramsRoute: ProgramsRouteWithChildren,
   SolutionRoute: SolutionRoute,
+  StoreRoute: StoreRoute,
   StoriesRoute: StoriesRoute,
   TransparencyRoute: TransparencyRoute,
   VacanciesRoute: VacanciesRoute,
   VolunteersRoute: VolunteersRoute,
   ZakatRoute: ZakatRoute,
+  ProductHandleRoute: ProductHandleRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
