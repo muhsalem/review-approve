@@ -5,6 +5,7 @@ import { useSession } from "@/hooks/use-session";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationsBell } from "@/components/notifications-bell";
 import logoIcon from "@/assets/mawa-logo-icon.png";
+import { CartDrawer } from "@/components/cart-drawer";
 
 const NAV = [
   { to: "/", label: "الرئيسية", icon: HomeIcon },
@@ -16,6 +17,7 @@ const NAV = [
   { to: "/map", label: "خريطة الاحتياج", icon: ShieldCheckIcon },
   { to: "/stories", label: "قصص نجاح", icon: SparklesIcon },
   { to: "/donate", label: "تبرّع", icon: HeartHandshakeIcon },
+  { to: "/store", label: "المتجر الخيري", icon: HeartHandshakeIcon },
   { to: "/zakat", label: "حاسبة الزكاة", icon: HeartHandshakeIcon },
   { to: "/apply", label: "طلب مساعدة", icon: HeartHandshakeIcon },
   { to: "/volunteers", label: "تطوّع", icon: HeartHandshakeIcon },
@@ -59,6 +61,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <CartDrawer />
           {loading ? null : user ? (
             <>
               <NotificationsBell />
