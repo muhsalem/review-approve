@@ -230,6 +230,13 @@ function Row({ a, funding }: { a: any; funding?: { total: number; currency: stri
           <div className="text-xs text-muted-foreground mb-2">
             الأولوية: <b>{ai.priority}</b> · الدرجة: <b>{ai.score}/100</b> · التوصية: <b>{ai.recommendation}</b>
           </div>
+          {ai.reason && <p className="mb-2"><b>سبب الترتيب المبدئي:</b> {ai.reason}</p>}
+          {Array.isArray(ai.missing_data) && ai.missing_data.length > 0 && (
+            <div className="mb-2 rounded-md border border-border bg-background p-2 text-xs">
+              <b>بيانات ناقصة يجب استكمالها:</b>
+              <ul className="mt-1 list-disc ps-5">{ai.missing_data.map((m: string) => <li key={m}>{m}</li>)}</ul>
+            </div>
+          )}
           <p className="mb-2"><b>التبرير:</b> {ai.summary}</p>
           {Array.isArray(ai.red_flags) && ai.red_flags.length > 0 && (
             <div className="text-xs text-destructive mb-1">⚠︎ إشارات تحذير: {ai.red_flags.join(" · ")}</div>
