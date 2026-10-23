@@ -24,7 +24,7 @@ function HowWeWorkPage() {
       <SiteHeader />
       <main className="flex-1">
         <section style={{ background: "var(--gradient-sand)" }} className="border-b border-border">
-          <div className="mx-auto max-w-4xl px-4 py-16 text-center">
+          <div className="mx-auto max-w-4xl px-4 py-8 text-center sm:py-16">
             <img src={logo} alt="شعار مَأوَى" width={140} height={140} className="mx-auto mb-6 h-32 w-auto" />
             <h1 className="text-3xl md:text-5xl font-black text-primary">كيف نعمل؟</h1>
             <p className="mt-3 text-lg font-semibold text-secondary-foreground/80">مَأوَى... حيث يبدأ الأمان</p>
@@ -35,7 +35,7 @@ function HowWeWorkPage() {
         </section>
         <section className="mx-auto max-w-6xl px-4 py-14">
           <HowWeWorkSteps />
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <div className="mt-10 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
             <Link to="/apply" className="rounded-lg bg-primary px-6 py-3 font-bold text-primary-foreground hover:opacity-90">اطلب مساعدة سكنية</Link>
             <Link to="/distribution" className="rounded-lg border border-input bg-card px-6 py-3 font-semibold hover:bg-accent">أين تذهب تبرعاتك؟</Link>
           </div>
