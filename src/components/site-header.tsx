@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { HomeIcon, HeartHandshakeIcon, ShieldCheckIcon, LayoutDashboardIcon, LogOutIcon, LogInIcon, SparklesIcon, MenuIcon, XIcon } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/use-session";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationsBell } from "@/components/notifications-bell";
@@ -39,7 +40,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 gap-2">
+      <div className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:flex sm:justify-between">
         <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="مَأوَى — الرئيسية">
           <img src={logoIcon} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
           <span className="hidden sm:flex flex-col leading-none">
@@ -60,7 +61,7 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <CartDrawer />
           {loading ? null : user ? (
             <>
@@ -71,27 +72,27 @@ export function SiteHeader() {
               >
                 <LayoutDashboardIcon className="h-4 w-4" /> لوحتي
               </Link>
-              <button onClick={signOut} aria-label="تسجيل الخروج" className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:bg-accent">
+              <Button variant="ghost" size="icon" onClick={signOut} aria-label="تسجيل الخروج" className="h-11 w-11">
                 <LogOutIcon className="h-4 w-4" />
-              </button>
+              </Button>
             </>
           ) : (
-            <Link to="/auth" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity">
-              <LogInIcon className="h-4 w-4" /> دخول
-            </Link>
+            <Button asChild className="h-11 font-semibold">
+              <Link to="/auth"><LogInIcon className="h-4 w-4" /> دخول</Link>
+            </Button>
           )}
-          <button onClick={() => setOpen((o) => !o)} className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent" aria-label="القائمة">
+          <Button variant="ghost" size="icon" onClick={() => setOpen((o) => !o)} onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }} className="h-11 w-11" aria-label="القائمة" aria-expanded={open} aria-controls="site-navigation">
             {open ? <XIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
-          </button>
+          </Button>
         </div>
       </div>
       {open && (
-        <nav className="border-t border-border bg-background">
+        <nav id="site-navigation" aria-label="روابط المنصة" onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }} className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-t border-border bg-background shadow-[var(--shadow-soft)]">
           <div className="mx-auto max-w-6xl px-4 py-2 flex flex-col">
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent"
-                activeProps={{ className: "rounded-md px-3 py-2.5 text-sm font-semibold text-primary bg-accent" }}
+                className="flex min-h-11 items-center rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent"
+                activeProps={{ className: "flex min-h-11 items-center rounded-md px-3 py-2.5 text-sm font-semibold text-primary bg-accent" }}
                 activeOptions={{ exact: n.to === "/" }}>
                 {n.label}
               </Link>

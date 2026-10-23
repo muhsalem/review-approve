@@ -11,8 +11,8 @@ import heroLogo from "@/assets/mawa-logo-a.png";
 function HeroCta({ to, title, body, primary }: { to: "/apply" | "/donate" | "/campaigns" | "/csr"; title: string; body: string; primary?: boolean }) {
   return (
     <Link to={to} className={`group rounded-2xl border p-5 transition-shadow hover:shadow-[var(--shadow-elevated)] ${primary ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}>
-      <div className="flex items-center justify-between font-bold">
-        {title} <ArrowLeftIcon className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 font-bold">
+        <span className="min-w-0">{title}</span> <ArrowLeftIcon className="h-4 w-4 shrink-0 transition-transform group-hover:-translate-x-1" />
       </div>
       <p className={`mt-1 text-sm ${primary ? "opacity-90" : "text-muted-foreground"}`}>{body}</p>
     </Link>
@@ -61,10 +61,10 @@ function HomePage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="relative overflow-hidden border-b border-border" style={{ background: "var(--gradient-sand)" }}>
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-[1.3fr_1fr] md:py-24">
-            <div className="text-center md:text-start">
-              <span className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
-                <SparklesIcon className="h-3.5 w-3.5" /> منصة الإسكان الإنساني · Humanitarian Housing Platform
+          <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 sm:gap-10 sm:py-16 md:grid-cols-[1.3fr_1fr] md:py-24">
+            <div className="min-w-0 text-center md:text-start">
+              <span className="mb-5 inline-flex max-w-full items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
+                <SparklesIcon className="h-3.5 w-3.5 shrink-0" /> <span className="min-w-0">منصة الإسكان الإنساني · <bdi>Humanitarian Housing Platform</bdi></span>
               </span>
               <h1 className="text-4xl font-black leading-tight text-primary md:text-6xl">
                 مَأوَى...<br />حيث يبدأ الأمان
@@ -74,7 +74,7 @@ function HomePage() {
                 نربط الأسر المحتاجة بالمتبرعين والشركاء والمقاولين الموثّقين لبناء وترميم سكن آمن وكريم، بشفافية كاملة.
               </p>
             </div>
-            <img src={heroLogo} alt="شعار مَأوَى" width={480} height={480} className="mx-auto h-56 w-auto md:h-72" />
+            <img src={heroLogo} alt="شعار مَأوَى" width={480} height={480} className="mx-auto h-40 w-auto max-w-full sm:h-56 md:h-72" />
           </div>
           <div className="mx-auto grid max-w-6xl gap-3 px-4 pb-14 sm:grid-cols-2 lg:grid-cols-4">
             <HeroCta to="/apply" title="اطلب مساعدة سكنية" body="قدّم طلبًا لأسرتك بخصوصية تامة." primary />
@@ -98,7 +98,7 @@ function HomePage() {
         {/* Featured campaigns */}
         {featured.length > 0 && (
           <section className="mx-auto max-w-6xl px-4 py-16">
-            <div className="flex items-end justify-between mb-8">
+            <div className="mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:justify-between">
               <h2 className="text-2xl md:text-3xl font-bold">حملات تحتاج دعمك الآن</h2>
               <Link to="/campaigns" className="text-primary text-sm font-semibold hover:underline inline-flex items-center gap-1">كل الحملات <ArrowLeftIcon className="h-4 w-4" /></Link>
             </div>
@@ -160,7 +160,7 @@ function HomePage() {
         {/* Stories preview */}
         {topStories.length > 0 && (
           <section className="mx-auto max-w-6xl px-4 py-16">
-            <div className="flex items-end justify-between mb-8">
+            <div className="mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:justify-between">
               <h2 className="text-2xl md:text-3xl font-bold">قصص من الميدان</h2>
               <Link to="/stories" className="text-primary text-sm font-semibold hover:underline inline-flex items-center gap-1">كل القصص <ArrowLeftIcon className="h-4 w-4" /></Link>
             </div>
