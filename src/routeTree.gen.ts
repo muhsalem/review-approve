@@ -40,6 +40,7 @@ import { Route as ProgramsCodeRouteImport } from './routes/programs.$code'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
 import { Route as AuthenticatedAdminApplicationsRouteImport } from './routes/_authenticated/admin/applications'
+import { Route as AuthenticatedAdminIncomingRouteImport } from './routes/_authenticated/admin/incoming'
 import { Route as AuthenticatedAdminNewCampaignRouteImport } from './routes/_authenticated/admin/new-campaign'
 import { Route as AuthenticatedAdminPartnersRouteImport } from './routes/_authenticated/admin/partners'
 import { Route as AuthenticatedAdminResourcesRouteImport } from './routes/_authenticated/admin/resources'
@@ -201,6 +202,12 @@ const AuthenticatedAdminApplicationsRoute =
     path: '/applications',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminIncomingRoute =
+  AuthenticatedAdminIncomingRouteImport.update({
+    id: '/incoming',
+    path: '/incoming',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminNewCampaignRoute =
   AuthenticatedAdminNewCampaignRouteImport.update({
     id: '/new-campaign',
@@ -256,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/programs/$code': typeof ProgramsCodeRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
+  '/admin/incoming': typeof AuthenticatedAdminIncomingRoute
   '/admin/new-campaign': typeof AuthenticatedAdminNewCampaignRoute
   '/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/admin/resources': typeof AuthenticatedAdminResourcesRoute
@@ -291,6 +299,7 @@ export interface FileRoutesByTo {
   '/programs/$code': typeof ProgramsCodeRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
+  '/admin/incoming': typeof AuthenticatedAdminIncomingRoute
   '/admin/new-campaign': typeof AuthenticatedAdminNewCampaignRoute
   '/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/admin/resources': typeof AuthenticatedAdminResourcesRoute
@@ -329,6 +338,7 @@ export interface FileRoutesById {
   '/programs/$code': typeof ProgramsCodeRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/applications': typeof AuthenticatedAdminApplicationsRoute
+  '/_authenticated/admin/incoming': typeof AuthenticatedAdminIncomingRoute
   '/_authenticated/admin/new-campaign': typeof AuthenticatedAdminNewCampaignRoute
   '/_authenticated/admin/partners': typeof AuthenticatedAdminPartnersRoute
   '/_authenticated/admin/resources': typeof AuthenticatedAdminResourcesRoute
@@ -367,6 +377,7 @@ export interface FileRouteTypes {
     | '/programs/$code'
     | '/admin/analytics'
     | '/admin/applications'
+    | '/admin/incoming'
     | '/admin/new-campaign'
     | '/admin/partners'
     | '/admin/resources'
@@ -402,6 +413,7 @@ export interface FileRouteTypes {
     | '/programs/$code'
     | '/admin/analytics'
     | '/admin/applications'
+    | '/admin/incoming'
     | '/admin/new-campaign'
     | '/admin/partners'
     | '/admin/resources'
@@ -439,6 +451,7 @@ export interface FileRouteTypes {
     | '/programs/$code'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/applications'
+    | '/_authenticated/admin/incoming'
     | '/_authenticated/admin/new-campaign'
     | '/_authenticated/admin/partners'
     | '/_authenticated/admin/resources'
@@ -692,6 +705,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminApplicationsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/incoming': {
+      id: '/_authenticated/admin/incoming'
+      path: '/incoming'
+      fullPath: '/admin/incoming'
+      preLoaderRoute: typeof AuthenticatedAdminIncomingRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/new-campaign': {
       id: '/_authenticated/admin/new-campaign'
       path: '/new-campaign'
@@ -726,6 +746,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAnalyticsRoute: typeof AuthenticatedAdminAnalyticsRoute
   AuthenticatedAdminApplicationsRoute: typeof AuthenticatedAdminApplicationsRoute
+  AuthenticatedAdminIncomingRoute: typeof AuthenticatedAdminIncomingRoute
   AuthenticatedAdminNewCampaignRoute: typeof AuthenticatedAdminNewCampaignRoute
   AuthenticatedAdminPartnersRoute: typeof AuthenticatedAdminPartnersRoute
   AuthenticatedAdminResourcesRoute: typeof AuthenticatedAdminResourcesRoute
@@ -736,6 +757,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAnalyticsRoute: AuthenticatedAdminAnalyticsRoute,
   AuthenticatedAdminApplicationsRoute: AuthenticatedAdminApplicationsRoute,
+  AuthenticatedAdminIncomingRoute: AuthenticatedAdminIncomingRoute,
   AuthenticatedAdminNewCampaignRoute: AuthenticatedAdminNewCampaignRoute,
   AuthenticatedAdminPartnersRoute: AuthenticatedAdminPartnersRoute,
   AuthenticatedAdminResourcesRoute: AuthenticatedAdminResourcesRoute,

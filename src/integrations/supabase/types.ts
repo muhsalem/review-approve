@@ -717,6 +717,67 @@ export type Database = {
           },
         ]
       }
+      incoming_ai_summaries: {
+        Row: {
+          actor_id: string
+          contact_message_id: string | null
+          created_at: string
+          donation_id: string | null
+          human_financial_review_required: boolean
+          id: string
+          model: string
+          priority: string
+          reason: string
+          summary: string
+        }
+        Insert: {
+          actor_id?: string
+          contact_message_id?: string | null
+          created_at?: string
+          donation_id?: string | null
+          human_financial_review_required?: boolean
+          id?: string
+          model: string
+          priority: string
+          reason: string
+          summary: string
+        }
+        Update: {
+          actor_id?: string
+          contact_message_id?: string | null
+          created_at?: string
+          donation_id?: string | null
+          human_financial_review_required?: boolean
+          id?: string
+          model?: string
+          priority?: string
+          reason?: string
+          summary?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incoming_ai_summaries_contact_message_id_fkey"
+            columns: ["contact_message_id"]
+            isOneToOne: false
+            referencedRelation: "contact_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incoming_ai_summaries_donation_id_fkey"
+            columns: ["donation_id"]
+            isOneToOne: false
+            referencedRelation: "donations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incoming_ai_summaries_donation_id_fkey"
+            columns: ["donation_id"]
+            isOneToOne: false
+            referencedRelation: "public_donation_feed"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       newsletter_subscribers: {
         Row: {
           created_at: string

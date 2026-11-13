@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Incoming donation/contact AI summaries are append-only advisory records; authenticated admin server functions never update payment status or allocate funds, preserving human financial authority.
