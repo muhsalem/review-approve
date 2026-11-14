@@ -30,7 +30,11 @@ function IncomingPage() {
   const [priority, setPriority] = useState("all");
   const [search, setSearch] = useState("");
   const [expanded, setExpanded] = useState<string | null>(null);
-  const mutation = useMutation({ mutationFn: run, retry: false, onSuccess: () => client.invalidateQueries({ queryKey: ["incoming"] }) });
+  const mutation = useMutation({
+    mutationFn: (variables: { data: { id: string; kind: "donation" | "message" } }) => run(variables),
+    retry: false,
+    onSuccess: () => client.invalidateQueries({ queryKey: ["incoming"] }),
+  });
   const rows = [
     ...data.donations.map((d) => ({ id: d.id, kind: "donation" as const, title: d.campaigns?.title ?? "تبرع عام", message: d.message ?? "", status: d.status, created_at: d.created_at, amount: `${d.amount.toLocaleString("ar-EG")} ${d.currency}` })),
     ...data.messages.map((c) => ({ id: c.id, kind: "message" as const, title: c.subject ?? "استفسار", message: c.message, status: c.status, created_at: c.created_at, amount: null })),
