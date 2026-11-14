@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { getTransparencyStats, listActiveCampaigns } from "@/lib/campaigns.functions";
 import { listStories, listPartners } from "@/lib/content.functions";
 import { HowWeWorkSteps } from "@/components/how-we-work-steps";
+import { HomeStore } from "@/components/home-store";
 import heroLogo from "@/assets/mawa-logo-a.png";
 
 function HeroCta({ to, title, body, primary }: { to: "/apply" | "/donate" | "/campaigns" | "/csr"; title: string; body: string; primary?: boolean }) {
@@ -94,6 +95,8 @@ function HomePage() {
           </div>
           <p className="mt-3 text-center text-xs text-muted-foreground">الأرقام تُحسب مباشرة من قاعدة البيانات، وليست بيانات تسويقية.</p>
         </section>
+
+        <HomeStore />
 
         {/* Featured campaigns */}
         {featured.length > 0 && (

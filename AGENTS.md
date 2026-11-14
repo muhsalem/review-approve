@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Incoming donation/contact AI summaries are append-only advisory records; authenticated admin server functions never update payment status or allocate funds, preserving human financial authority.
+- The homepage store preview reuses the store catalog query and product cards without blocking homepage loading, so Shopify outages do not hide humanitarian content.
