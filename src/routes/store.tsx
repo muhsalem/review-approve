@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ProductCard } from "@/components/product-card";
 import { fetchProducts } from "@/lib/shopify";
+import { DonationItemsGrid, ImpactStrip, PaymentNote } from "@/components/donation-items";
 import logo from "@/assets/mawa-logo-a.png";
 
 export const Route = createFileRoute("/store")({
@@ -40,7 +41,14 @@ function StorePage() {
             </p>
           </div>
         </section>
-        <section className="mx-auto max-w-6xl px-4 py-12">
+        <section className="mx-auto max-w-6xl space-y-6 px-4 py-12">
+          <ImpactStrip />
+          <h2 className="text-2xl font-bold">بنود التبرع</h2>
+          <DonationItemsGrid />
+          <PaymentNote />
+        </section>
+        <section className="mx-auto max-w-6xl px-4 pb-12">
+          <h2 className="mb-6 text-2xl font-bold">منتجات المتجر</h2>
           {isLoading ? (
             <div className="flex justify-center py-20"><Loader2Icon className="h-8 w-8 animate-spin text-primary" /></div>
           ) : error ? (
@@ -49,7 +57,7 @@ function StorePage() {
             <div className="flex flex-col items-center gap-3 py-20 text-center text-muted-foreground">
               <PackageOpenIcon className="h-12 w-12" />
               <p className="text-lg font-semibold">لا توجد منتجات بعد</p>
-              <p className="text-sm">No products found</p>
+              <p className="text-sm">يمكنك التبرع ببنود التبرع أعلاه الآن.</p>
             </div>
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
