@@ -5,7 +5,8 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ProductCard } from "@/components/product-card";
 import { fetchProducts } from "@/lib/shopify";
-import { DonationItemsGrid, ImpactStrip, PaymentNote } from "@/components/donation-items";
+import { DonationItemsGrid, PaymentNote } from "@/components/donation-items";
+import { StoreImpactCounter } from "@/components/store-impact-counter";
 import logo from "@/assets/mawa-logo-a.png";
 
 export const Route = createFileRoute("/store")({
@@ -42,7 +43,7 @@ function StorePage() {
           </div>
         </section>
         <section className="mx-auto max-w-6xl space-y-6 px-4 py-12">
-          <ImpactStrip />
+          <StoreImpactCounter />
           <h2 className="text-2xl font-bold">بنود التبرع</h2>
           <DonationItemsGrid />
           <PaymentNote />

@@ -1,34 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { CameraIcon, RepeatIcon, ShieldCheckIcon, WalletIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
 import { DONATION_ITEMS, FUND_LABEL, formatEGP } from "@/lib/donation-items";
-
-export function ImpactStrip() {
-  const { data } = useQuery({
-    queryKey: ["public-impact-stats"],
-    queryFn: async () => { const { data } = await supabase.rpc("public_impact_stats"); return data?.[0] ?? null; },
-    staleTime: 60_000, retry: false,
-  });
-  const stats = [
-    { label: "حالة معتمدة", value: data?.approved_cases },
-    { label: "متبرع", value: data?.donors_count },
-    { label: "جنيه جُمعت", value: data?.donations_total },
-    { label: "حملة مكتملة", value: data?.campaigns_completed },
-  ];
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {stats.map((s) => (
-        <div key={s.label} className="rounded-xl border border-border bg-card p-4 text-center">
-          <div className="text-2xl font-black text-primary">{s.value == null ? "—" : Number(s.value).toLocaleString("en-US")}</div>
-          <div className="text-xs text-muted-foreground">{s.label}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export function DonationItemsGrid({ limit }: { limit?: number }) {
   const items = limit ? DONATION_ITEMS.slice(0, limit) : DONATION_ITEMS;

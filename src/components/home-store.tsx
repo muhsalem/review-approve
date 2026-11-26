@@ -4,7 +4,8 @@ import { ArrowLeftIcon, ShoppingBagIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product-card";
 import { fetchProducts } from "@/lib/shopify";
-import { DonationItemsGrid, ImpactStrip } from "@/components/donation-items";
+import { DonationItemsGrid } from "@/components/donation-items";
+import { StoreImpactCounter } from "@/components/store-impact-counter";
 
 export function HomeStore() {
   const { data, isLoading, error } = useQuery({
@@ -24,7 +25,7 @@ export function HomeStore() {
           </div>
           <Button asChild variant="outline"><Link to="/store">تصفح المتجر <ArrowLeftIcon className="size-4" /></Link></Button>
         </div>
-        <div className="mb-8"><ImpactStrip /></div>
+        <div className="mb-8"><StoreImpactCounter /></div>
         <DonationItemsGrid limit={4} />
         {!isLoading && !error && data && data.length > 0 && (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{data.slice(0, 3).map((product) => <ProductCard key={product.node.id} product={product} />)}</div>
