@@ -7,7 +7,7 @@ import { ProductCard } from "@/components/product-card";
 import { fetchProducts } from "@/lib/shopify";
 import { DonationItemsGrid, PaymentNote } from "@/components/donation-items";
 import { StoreImpactCounter } from "@/components/store-impact-counter";
-import logo from "@/assets/mawa-logo-a.png";
+import { BrandLogo } from "@/components/brand-logo";
 
 export const Route = createFileRoute("/store")({
   head: () => ({
@@ -32,7 +32,7 @@ function StorePage() {
       <main className="flex-1">
         <section style={{ background: "var(--gradient-sand)" }} className="border-b border-border">
           <div className="mx-auto max-w-4xl px-4 py-14 text-center">
-            <img src={logo} alt="شعار مَأوَى" width={120} height={120} className="mx-auto mb-5 h-24 w-auto" />
+            <div className="mb-6"><BrandLogo /></div>
             <h1 className="text-3xl font-black text-primary md:text-5xl">متجر مَأوَى الخيري</h1>
             <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
               كل منتج تشتريه يذهب ريعه لدعم برامج مَأوَى في البناء والترميم والمياه والطوارئ — بشفافية كاملة.

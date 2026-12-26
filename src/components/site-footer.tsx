@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { Toaster } from "sonner";
+import { BrandLogo } from "@/components/brand-logo";
 
 export function SiteFooter() {
   return (
@@ -8,9 +9,9 @@ export function SiteFooter() {
       <Toaster richColors position="top-center" />
       <div className="mx-auto max-w-6xl px-4 py-12 grid gap-8 md:grid-cols-4 text-sm">
         <div className="md:col-span-1">
-          <div className="font-bold text-primary text-lg mb-2">مَأوَى</div>
+          <div className="mb-4"><BrandLogo /></div>
           <p className="text-muted-foreground leading-relaxed">
-            منصة تكافلية عالمية للسكن الكريم — بناء، ترميم، كفالة إيجار، وإغاثة كوارث، بشفافية كاملة وحوكمة شرعية.
+            لأن السكن المناسب حق لكل إنسان. نربط الاحتياج بالحل والتمويل والتنفيذ، لنحفظ كرامة الأسرة ونبني أمانًا يدوم.
           </p>
         </div>
         <div>
@@ -41,7 +42,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border py-4 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} مَأوَى — MA'WA — Humanitarian Housing Platform. جميع الأرقام من قاعدة بيانات حية.
+        © {new Date().getFullYear()} مؤسسة مَأوَى · منصة الإسكان الإنساني · السكن حق، والكرامة أساس.
       </div>
     </footer>
   );

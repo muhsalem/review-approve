@@ -7,7 +7,8 @@ import { getTransparencyStats, listActiveCampaigns } from "@/lib/campaigns.funct
 import { listStories, listPartners } from "@/lib/content.functions";
 import { HowWeWorkSteps } from "@/components/how-we-work-steps";
 import { HomeStore } from "@/components/home-store";
-import heroLogo from "@/assets/mawa-logo-a.png";
+import { BrandLogo } from "@/components/brand-logo";
+import { AdequateHousing } from "@/components/adequate-housing";
 
 function HeroCta({ to, title, body, primary }: { to: "/apply" | "/donate" | "/campaigns" | "/csr"; title: string; body: string; primary?: boolean }) {
   return (
@@ -28,10 +29,10 @@ const partnersQO = queryOptions({ queryKey: ["partners"], queryFn: () => listPar
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "مَأوَى — منصة تكافلية عالمية للسكن الكريم" },
-      { name: "description", content: "منصة تكافلية عالمية للتبرع لمشاريع بناء وترميم المنازل، كفالة إيجار الأسر المتعففة، وإغاثة المتضررين — بشفافية كاملة." },
-      { property: "og:title", content: "مَأوَى — منصة تكافلية عالمية" },
-      { property: "og:description", content: "تبرع لبناء مَأوَى للأسر المحتاجة حول العالم بشفافية وحوكمة." },
+      { title: "مؤسسة مَأوَى | منصة الإسكان الإنساني — السكن حق" },
+      { name: "description", content: "مؤسسة مَأوَى، منصة الإسكان الإنساني. لأن السكن المناسب حق لكل إنسان: من تقييم الاحتياج إلى بناء وترميم سكن آمن يحفظ الكرامة." },
+      { property: "og:title", content: "مؤسسة مَأوَى — السكن حق، والكرامة أساس" },
+      { property: "og:description", content: "منصة الإسكان الإنساني: نربط الاحتياج بالحل والتمويل والتنفيذ من أجل سكن مناسب." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -68,14 +69,19 @@ function HomePage() {
                 <SparklesIcon className="h-3.5 w-3.5 shrink-0" /> <span className="min-w-0">منصة الإسكان الإنساني · <bdi>Humanitarian Housing Platform</bdi></span>
               </span>
               <h1 className="text-4xl font-black leading-tight text-primary md:text-6xl">
-                مَأوَى...<br />حيث يبدأ الأمان
+                السكن حق،<br /><span className="text-secondary">والكرامة أساس.</span>
               </h1>
-              <p className="mt-2 text-sm font-semibold tracking-wide text-muted-foreground" dir="ltr">MA'WA... where safety begins</p>
+              <p className="mt-4 text-base font-bold text-primary">مؤسسة مَأوَى · حيث يبدأ الأمان</p>
               <p className="mt-6 max-w-xl text-lg text-foreground/80 md:mx-0 mx-auto">
-                نربط الأسر المحتاجة بالمتبرعين والشركاء والمقاولين الموثّقين لبناء وترميم سكن آمن وكريم، بشفافية كاملة.
+                لكل إنسان بيت آمن يحفظ صحته وخصوصيته وكرامته. نربط الأسر المحتاجة بالداعمين والشركاء لتحويل هذا الحق إلى حلول سكنية مناسبة، بخطوات واضحة ومراجعة بشرية.
               </p>
             </div>
-            <img src={heroLogo} alt="شعار مَأوَى" width={480} height={480} className="mx-auto h-40 w-auto max-w-full sm:h-56 md:h-72" />
+            <div className="brand-sanctuary mx-auto flex w-full max-w-sm flex-col items-center justify-center gap-5 px-6 py-9 sm:py-14">
+              <BrandLogo large />
+              <div className="h-px w-12 bg-secondary/60" />
+              <p className="text-center text-sm font-semibold text-primary">بيت آمن. حياة كريمة. أثر يدوم.</p>
+              <span className="text-xs tracking-[0.2em] text-muted-foreground" dir="ltr">MA'WA · HUMANITARIAN HOUSING</span>
+            </div>
           </div>
           <div className="mx-auto grid max-w-6xl gap-3 px-4 pb-14 sm:grid-cols-2 lg:grid-cols-4">
             <HeroCta to="/apply" title="اطلب مساعدة سكنية" body="قدّم طلبًا لأسرتك بخصوصية تامة." primary />
@@ -95,6 +101,8 @@ function HomePage() {
           </div>
           <p className="mt-3 text-center text-xs text-muted-foreground">الأرقام تُحسب مباشرة من قاعدة البيانات، وليست بيانات تسويقية.</p>
         </section>
+
+        <div className="mt-14"><AdequateHousing /></div>
 
         <HomeStore />
 

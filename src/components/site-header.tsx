@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/use-session";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationsBell } from "@/components/notifications-bell";
-import logoIcon from "@/assets/mawa-logo-icon.png";
+import { BrandLogo } from "@/components/brand-logo";
 import { CartDrawer } from "@/components/cart-drawer";
 
 const NAV = [
@@ -41,20 +41,16 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:flex sm:justify-between">
-        <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="مَأوَى — الرئيسية">
-          <img src={logoIcon} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
-          <span className="hidden sm:flex flex-col leading-none">
-            <span className="font-black text-lg text-primary">مَأوَى</span>
-            <span className="text-[10px] font-semibold tracking-[0.2em] text-muted-foreground" dir="ltr">MA'WA</span>
-          </span>
+        <Link to="/" className="flex min-w-0 items-center gap-2" aria-label="مَأوَى — الرئيسية">
+          <BrandLogo />
         </Link>
         <nav className="hidden xl:flex items-center gap-1 min-w-0">
           {NAV.slice(0, 7).map((n) => (
             <Link
               key={n.to}
               to={n.to}
-              className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors"
-              activeProps={{ className: "rounded-md px-3 py-2 text-sm font-semibold text-primary bg-accent" }}
+              className="whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors"
+              activeProps={{ className: "rounded-md px-2 py-2 text-sm font-semibold text-primary bg-accent" }}
               activeOptions={{ exact: n.to === "/" }}
             >
               {n.label}
