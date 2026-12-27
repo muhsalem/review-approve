@@ -96,10 +96,10 @@ function HomePage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-card rounded-2xl p-6 shadow-[var(--shadow-elevated)] border border-border">
             <Stat label="حملة نشطة" value={stats.totalCampaigns} />
             <Stat label="مشروع مكتمل" value={stats.completed} />
-            <Stat label="إجمالي المُجمّع" value={`${Math.round(stats.totalRaised).toLocaleString("en")} $`} />
+            <Stat label="إجمالي المُجمّع" value={`${Math.round(stats.totalRaised).toLocaleString("en-US")} ج.م`} />
             <Stat label="تبرعات مسجّلة" value={stats.totalDonations} />
           </div>
-          <p className="mt-3 text-center text-xs text-muted-foreground">الأرقام تُحسب مباشرة من قاعدة البيانات، وليست بيانات تسويقية.</p>
+          <p className="mt-3 text-center text-xs text-muted-foreground">الأرقام مقوّمة بالجنيه المصري وتُحسب مباشرة من قاعدة البيانات، وليست بيانات تسويقية.</p>
         </section>
 
         <div className="mt-14"><AdequateHousing /></div>

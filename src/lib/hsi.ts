@@ -112,6 +112,22 @@ export function bandInfo(band: HsiBand) {
   return HSI_BANDS.find((b) => b.band === band) ?? HSI_BANDS[HSI_BANDS.length - 1];
 }
 
+const BAND_RANK: Record<HsiBand, number> = {
+  low: 0,
+  medium: 1,
+  high: 2,
+  critical: 3,
+  emergency: 4,
+};
+
+function elevateBand(current: HsiBand, minimum: HsiBand): HsiBand {
+  return BAND_RANK[minimum] > BAND_RANK[current] ? minimum : current;
+}
+
+/**
+ * يحسب درجة مؤشر الأمن السكني (0..100) مع تطبيق قواعد «الخطر الإنشائي والحياتي القاطع»
+ * (Red-Flag Knock-out Rules) بحيث لا تُصنَّف أسرة مهددة بانهيار سقف أو بلا مأوى ضمن فئة بطيئة الاستجابة.
+ */
 export function computeHsi(answers: Record<string, number>) {
   const factorScores: Record<string, number> = {};
   let total = 0;
@@ -121,9 +137,53 @@ export function computeHsi(answers: Record<string, number>) {
     factorScores[f.key] = pts;
     total += pts;
   }
-  const score = Math.round(total * 10) / 10;
-  const band = (HSI_BANDS.find((b) => score >= b.min) ?? HSI_BANDS[HSI_BANDS.length - 1]).band;
-  return { score, band, factorScores };
+  const weightedScore = Math.round(total * 10) / 10;
+  let band = (HSI_BANDS.find((b) => weightedScore >= b.min) ?? HSI_BANDS[HSI_BANDS.length - 1]).band;
+
+  const redFlags: string[] = [];
+  const shelter = Number(answers.shelter_condition ?? 0);
+  const displacement = Number(answers.displacement_risk ?? 0);
+  const safety = Number(answers.health_safety ?? 0);
+
+  // قواعد الرفع القاطع إلى «طوارئ» (استجابة ≤ 3 أيام)
+  if (shelter >= 4) {
+    band = elevateBand(band, "emergency");
+    redFlags.push("خطر إنشائي قاطع: المسكن مدمَّر أو غير صالح للسكن");
+  }
+  if (displacement >= 4) {
+    band = elevateBand(band, "emergency");
+    redFlags.push("انعدام مأوى فوري: الأسرة بلا مأوى حالياً");
+  }
+  if (safety >= 4) {
+    band = elevateBand(band, "emergency");
+    redFlags.push("خطر حياتي قاطع: وقوع إصابة فعلية بسبب حالة المسكن");
+  }
+
+  // قواعد الرفع الإلزامي إلى «حرِج» كحد أدنى (استجابة ≤ 7 أيام)
+  if (shelter === 3) {
+    band = elevateBand(band, "critical");
+    redFlags.push("خطورة إنشائية: المسكن آيل للسقوط جزئياً ويستلزم معاينة مهندس استشاري");
+  }
+  if (displacement === 3) {
+    band = elevateBand(band, "critical");
+    redFlags.push("تهديد حيازي عاجل: إنذار إخلاء قائم يهدد بفقدان المسكن");
+  }
+  if (safety === 3) {
+    band = elevateBand(band, "critical");
+    redFlags.push("خطر سلامة عاجل: احتمال حريق أو صعق كهربائي قائم");
+  }
+
+  const minBandFloor = HSI_BANDS.find((b) => b.band === band)?.min ?? 0;
+  const score = Math.max(weightedScore, minBandFloor);
+
+  return {
+    score,
+    weightedScore,
+    band,
+    factorScores,
+    redFlags,
+    overridden: redFlags.length > 0 && score > weightedScore,
+  };
 }
 
 export const CASE_STAGES = [

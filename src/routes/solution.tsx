@@ -17,9 +17,9 @@ export const Route = createFileRoute("/solution")({
   head: () => ({
     meta: [
       { title: "محرك اختيار الحل السكني — مَأوَى" },
-      { name: "description", content: "أجب عن أسئلة قصيرة لتحديد الحل السكني الأنسب لحالتك: ترميم، دعم إيجار، مشاركة سكن، وحدة شاغرة، تمليك تدريجي أو إيواء طارئ." },
+      { name: "description", content: "أجب عن أسئلة قصيرة لتحديد الحل السكني الأنسب لحالتك: ترميم، مَأوَى مُتاح لكبار السن وذوي الإعاقة، دعم إيجار، وحدة شاغرة مستقلة، تمكين تملّك أو إيواء طارئ." },
       { property: "og:title", content: "ما الحل السكني الأنسب لحالتك؟" },
-      { property: "og:description", content: "لا نعطي شقة للجميع — نحوّل الاحتياج إلى الحل الأنسب." },
+      { property: "og:description", content: "لا نفترض شقة جديدة للجميع — نحوّل الاحتياج إلى الحل الأسرع والأكفأ." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -36,6 +36,7 @@ const DEFAULTS: SolutionInput = {
   emergency: false,
   ownsLand: false,
   canPayMonthly: false,
+  hasElderlyOrDisability: false,
 };
 
 function SolutionPage() {
@@ -45,7 +46,7 @@ function SolutionPage() {
   const vacFn = useServerFn(listPublicVacancies);
   const vacQ = useQuery({ queryKey: ["vacancies", "public"], queryFn: () => vacFn() });
 
-  const needsVacancy = ranked.some((r) => r.solution.key === "vacancy_match" || r.solution.key === "shared_housing" || r.solution.key === "emergency_shelter");
+  const needsVacancy = ranked.some((r) => r.solution.key === "vacancy_match" || r.solution.key === "emergency_shelter");
   const vacancies = ((vacQ.data as any)?.data ?? []).filter((v: any) => !gov || String(v.governorate).includes(gov)).slice(0, 6);
 
   const set = <K extends keyof SolutionInput>(k: K, v: SolutionInput[K]) => setI((s) => ({ ...s, [k]: v }));
@@ -60,7 +61,7 @@ function SolutionPage() {
         </div>
         <p className="text-muted-foreground mb-8 max-w-2xl">
           ليس كل احتياج سكني يُحلّ بوحدة جديدة. أجب عن الأسئلة التالية وسنرتّب لك أنسب الحلول
-          مع سبب كل توصية. النتيجة إرشادية وتخضع لمراجعة فريق الحالات.
+          مع سبب كل توصية. النتيجة إرشادية وتخضع لمراجعة بشرية اجتماعية وهندسية.
         </p>
 
         <EmergencyPanel open={i.emergency} onOpen={() => set("emergency", true)} />
@@ -92,9 +93,10 @@ function SolutionPage() {
               ]} />
             </Q>
             <Chk label="اكتظاظ شديد (أكثر من 3 أفراد بالغرفة)" checked={i.overcrowded} onChange={(v) => set("overcrowded", v)} />
+            <Chk label="تضم الأسرة مسناً أو شخصاً من ذوي الإعاقة" checked={Boolean(i.hasElderlyOrDisability)} onChange={(v) => set("hasElderlyOrDisability", v)} />
             <Chk label="حالة طارئة (حريق / انهيار / إخلاء فوري)" checked={i.emergency} onChange={(v) => set("emergency", v)} />
-            <Chk label="لدى الأسرة قطعة أرض" checked={i.ownsLand} onChange={(v) => set("ownsLand", v)} />
-            <Chk label="القدرة على سداد قسط شهري بسيط" checked={i.canPayMonthly} onChange={(v) => set("canPayMonthly", v)} />
+            <Chk label="لدى الأسرة قطعة أرض مملوكة خالية من النزاع" checked={i.ownsLand} onChange={(v) => set("ownsLand", v)} />
+            <Chk label="القدرة على سداد قسط ميسّر لجهة تمويل مرخصة" checked={i.canPayMonthly} onChange={(v) => set("canPayMonthly", v)} />
           </section>
 
           <section>
@@ -118,10 +120,10 @@ function SolutionPage() {
                     </ul>
                     <div className="flex flex-wrap gap-2 text-xs">
                       <Link to="/apply" className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-semibold text-primary-foreground">
-                        تقديم طلب <ArrowLeftIcon className="h-3 w-3" />
+                        تقديم طلب مجاني <ArrowLeftIcon className="h-3 w-3" />
                       </Link>
                       <Link to="/donate" className="rounded-md border border-input px-3 py-1.5 font-medium hover:bg-accent">ادعم هذا الحل</Link>
-                      {(r.solution.key === "vacancy_match" || r.solution.key === "shared_housing") && (
+                      {r.solution.key === "vacancy_match" && (
                         <Link to="/vacancies" className="rounded-md border border-input px-3 py-1.5 font-medium hover:bg-accent">تصفّح الوحدات الشاغرة</Link>
                       )}
                     </div>

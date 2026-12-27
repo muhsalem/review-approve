@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
+import { BASE_CURRENCY, toEGP } from "@/lib/currency";
 
 
 function serverPublic() {
@@ -36,14 +37,14 @@ export const listActiveCampaigns = createServerFn({ method: "GET" }).handler(asy
 export const getTransparencyStats = createServerFn({ method: "GET" }).handler(async () => {
   const sb = serverPublic();
   const [{ data: campaigns }, { data: donations }] = await Promise.all([
-    sb.from("campaigns").select("id, status, goal_amount, raised_amount").in("status", ["active", "completed"]),
+    sb.from("campaigns").select("id, status, goal_amount, raised_amount, currency").in("status", ["active", "completed"]),
     sb.from("public_donation_feed").select("id, amount, currency, created_at").limit(1000),
   ]);
   const totalCampaigns = campaigns?.length ?? 0;
   const completed = campaigns?.filter((c) => c.status === "completed").length ?? 0;
-  const totalRaised = (campaigns ?? []).reduce((s, c) => s + Number(c.raised_amount || 0), 0);
+  const totalRaised = (campaigns ?? []).reduce((s, c) => s + toEGP(c.raised_amount, c.currency), 0);
   const totalDonations = donations?.length ?? 0;
-  return { totalCampaigns, completed, totalRaised, totalDonations };
+  return { totalCampaigns, completed, totalRaised, totalDonations, currency: BASE_CURRENCY };
 });
 
 export const getPublicDonationFeed = createServerFn({ method: "GET" }).handler(async () => {

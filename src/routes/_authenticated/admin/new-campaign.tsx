@@ -15,8 +15,8 @@ function NewCampaign() {
   const fn = useServerFn(createCampaign);
   const [f, setF] = useState({
     slug: "", title: "", summary: "", description: "",
-    category: "build" as const, country: "", city: "",
-    cover_image_url: "", goal_amount: 10000, currency: "USD",
+    category: "renovation" as const, country: "مصر", city: "",
+    cover_image_url: "", goal_amount: 125000, currency: "EGP",
     status: "active" as const,
   });
 

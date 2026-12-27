@@ -3,6 +3,7 @@ import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { getDistributionFeed } from "@/lib/distribution.functions";
+import { currencyLabelAr, toEGP } from "@/lib/currency";
 
 const feedQO = queryOptions({
   queryKey: ["distribution-feed"],
@@ -14,9 +15,9 @@ export const Route = createFileRoute("/distribution")({
   head: () => ({
     meta: [
       { title: "أين تذهب تبرعاتك؟ — مَأوَى" },
-      { name: "description", content: "تتبّع مسار كل تبرع في منصة مَأوَى: من الاستلام إلى الحجز للحالة ثم الصرف والتوثيق، مع سجل علني مجهول الهوية." },
+      { name: "description", content: "تتبّع مسار كل تبرع في منصة مَأوَى: من الاستلام وفصل وعاء الزكاة إلى الحجز للحالة ثم الصرف للمقاول/المالك والتوثيق الفاتوري." },
       { property: "og:title", content: "أين تذهب تبرعاتك؟ — مَأوَى" },
-      { property: "og:description", content: "سجل علني لمسار التبرعات نحو الحالات السكنية، خطوة بخطوة." },
+      { property: "og:description", content: "سجل علني لمسار التبرعات نحو الحالات السكنية، خطوة بخطوة بالجنيه المصري." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -27,12 +28,12 @@ export const Route = createFileRoute("/distribution")({
 });
 
 const STEPS = [
-  { t: "استلام التبرع", d: "يُسجَّل التبرع باسمه أو باسم مستعار، مع تحديد البرنامج والبرنامج الفرعي." },
-  { t: "فصل الزكاة", d: "أموال الزكاة تُقيَّد في وعاء منفصل ولا تُصرف إلا على مصارفها الشرعية." },
-  { t: "ترتيب الحالات", d: "تُرتَّب الحالات بمؤشر الأمن السكني (HSI) لا بترتيب الوصول." },
+  { t: "استلام التبرع", d: "يُسجَّل التبرع باسمه أو كفاعل خير، مع تحديد الوعاء والبرنامج والبرنامج الفرعي." },
+  { t: "فصل الأوعية والزكاة", d: "تُقيَّد أموال الزكاة في وعاء منفصل وتُصرف حصراً وفق شرط التمليك أو سداد غُرم الإيجار." },
+  { t: "ترتيب الحالات", d: "تُرتَّب الحالات بمؤشر الأمن السكني (HSI) وقواعد الخطر القاطع لا بترتيب الوصول." },
   { t: "الحجز للحالة", d: "يُحجز المبلغ لحالة محددة ويظهر هنا بحالة «محجوز»." },
-  { t: "الصرف", d: "يُصرف للمقاول أو المالك أو المورد مباشرة، لا نقداً للمستفيد." },
-  { t: "التوثيق", d: "تُرفق الفواتير وصور ما قبل وبعد، وتتحول الحالة إلى «موثّق»." },
+  { t: "الصرف غير النقدي", d: "يُصرف للمقاول المعتمد أو المالك أو المورد مباشرة على دفعات مرحلية مع احتجاز 10% ضمان صيانة." },
+  { t: "التوثيق الفاتوري والهندسي", d: "تُرفق الفواتير الضريبية وصور العناصر المعمارية قبل/بعد دون وجوه، وتتحول الحالة إلى «موثّق»." },
 ];
 
 const ALLOC_LABEL: Record<string, string> = {
@@ -70,15 +71,15 @@ function DistributionPage() {
   const feed = data.feed as any[];
   const pipeline = data.pipeline as any[];
 
-  const totalDonated = feed.reduce((s, r) => s + Number(r.amount ?? 0), 0);
-  const totalAllocated = feed.reduce((s, r) => s + Number(r.allocated ?? 0), 0);
+  const totalDonated = feed.reduce((s, r) => s + toEGP(r.amount, r.currency), 0);
+  const totalAllocated = feed.reduce((s, r) => s + toEGP(r.allocated, r.currency), 0);
   const pct = totalDonated > 0 ? Math.round((totalAllocated / totalDonated) * 100) : 0;
 
   return (
     <Shell>
       <h1 className="text-3xl font-black text-primary mb-2">أين تذهب تبرعاتك؟</h1>
       <p className="text-sm text-muted-foreground mb-8 max-w-2xl">
-        نوضّح هنا آلية توزيع التبرعات على الحالات خطوة بخطوة، مع سجل علني لكل تبرع ومساره —
+        نوضّح هنا آلية توزيع التبرعات على الحالات خطوة بخطوة، مع سجل علني لكل تبرع ومساره مقوّماً بالجنيه المصري —
         بدون أي بيانات تكشف هوية الأسر المستفيدة.
       </p>
 
@@ -95,8 +96,8 @@ function DistributionPage() {
       </ol>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-10">
-        <Kpi label="إجمالي التبرعات المسجّلة" value={`${Math.round(totalDonated).toLocaleString("en")}`} />
-        <Kpi label="المبالغ المخصّصة لحالات" value={`${Math.round(totalAllocated).toLocaleString("en")}`} />
+        <Kpi label="إجمالي التبرعات الموثّقة" value={`${Math.round(totalDonated).toLocaleString("en-US")} ج.م`} />
+        <Kpi label="المبالغ المخصّصة لحالات" value={`${Math.round(totalAllocated).toLocaleString("en-US")} ج.م`} />
         <Kpi label="نسبة التخصيص" value={`${pct}%`} />
       </div>
 
@@ -119,10 +120,10 @@ function DistributionPage() {
               {feed.map((r) => (
                 <tr key={`${r.donation_id}-${r.allocation_status ?? "none"}`} className="border-t border-border">
                   <Td>{r.donated_at ? new Date(r.donated_at).toLocaleDateString("ar-EG") : "—"}</Td>
-                  <Td>{r.donor_label ?? "متبرع"}</Td>
-                  <Td className="font-semibold">{Math.round(Number(r.amount ?? 0)).toLocaleString("en")} {r.currency}</Td>
+                  <Td>{r.donor_label ?? "فاعل خير"}</Td>
+                  <Td className="font-semibold">{Math.round(Number(r.amount ?? 0)).toLocaleString("en-US")} {currencyLabelAr(r.currency)}</Td>
                   <Td>{r.campaign_title ?? r.subprogram ?? "دعم عام"}</Td>
-                  <Td>{r.allocated ? `${Math.round(Number(r.allocated)).toLocaleString("en")}` : "—"}</Td>
+                  <Td>{r.allocated ? `${Math.round(Number(r.allocated)).toLocaleString("en-US")} ${currencyLabelAr(r.currency)}` : "—"}</Td>
                   <Td>{r.allocation_status ? (ALLOC_LABEL[r.allocation_status] ?? r.allocation_status) : "قيد التخصيص"}</Td>
                   <Td>{r.case_region ?? "—"}</Td>
                   <Td>{r.case_band ? (BAND_LABEL[r.case_band] ?? r.case_band) : "—"}</Td>

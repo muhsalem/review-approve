@@ -50,7 +50,7 @@ export const getHousingNeedByRegion = createServerFn({ method: "GET" }).handler(
 
 const vacancySchema = z.object({
   unit_type: z.string().trim().min(2).max(80),
-  offer_type: z.enum(["free", "subsidized", "social_rent", "temporary", "shared"]),
+  offer_type: z.enum(["free", "subsidized", "social_rent", "temporary"]),
   governorate: z.string().trim().min(2).max(80),
   city: z.string().trim().max(80).optional(),
   rooms: z.number().int().min(1).max(20),

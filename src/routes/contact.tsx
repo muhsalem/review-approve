@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -6,15 +6,15 @@ import { toast, Toaster } from "sonner";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { submitContact } from "@/lib/content.functions";
-import { MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+import { MailIcon, MapPinIcon, ScaleIcon } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "تواصل معنا — مَأوَى" },
-      { name: "description", content: "راسلنا للاستفسار أو الشراكة أو التطوّع." },
+      { title: "تواصل معنا — مؤسسة مَأوَى" },
+      { name: "description", content: "راسل مؤسسة مَأوَى للإسكان التنموي والإنساني للاستفسار أو الشراكة أو التطوّع." },
       { property: "og:title", content: "تواصل معنا — مَأوَى" },
-      { property: "og:description", content: "نحن هنا للإجابة على أسئلتك." },
+      { property: "og:description", content: "نحن هنا للإجابة على أسئلتك بشفافية." },
     ],
   }),
   component: ContactPage,
@@ -25,7 +25,7 @@ function ContactPage() {
   const [f, setF] = useState({ name: "", email: "", subject: "", message: "" });
   const m = useMutation({
     mutationFn: () => fn({ data: f }),
-    onSuccess: () => { toast.success("تم إرسال رسالتك. سنعود إليك قريباً."); setF({ name: "", email: "", subject: "", message: "" }); },
+    onSuccess: () => { toast.success("تم إرسال رسالتك. سنعود إليك خلال 48 ساعة عمل."); setF({ name: "", email: "", subject: "", message: "" }); },
     onError: (e: any) => toast.error(e.message ?? "تعذّر الإرسال"),
   });
 
@@ -35,15 +35,26 @@ function ContactPage() {
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <Toaster richColors position="top-center" />
-      <main className="flex-1 mx-auto max-w-5xl px-4 py-10 grid gap-10 md:grid-cols-2">
+      <main className="flex-1 mx-auto max-w-5xl px-4 py-10 grid gap-10 md:grid-cols-2 w-full">
         <div>
           <h1 className="text-3xl md:text-4xl font-black text-primary mb-3">تواصل معنا</h1>
-          <p className="text-muted-foreground mb-6">لأي استفسار عن التبرعات، الطلبات، الشراكات، أو الإعلام — نستقبل رسالتك ونرد خلال 48 ساعة.</p>
+          <p className="text-muted-foreground mb-6 leading-relaxed">
+            لأي استفسار عن البرامج السكنية، الشراكات المؤسسية (CSR)، التوريد الهندسي، أو التطوع — نستقبل رسالتك ونرد خلال 48 ساعة عمل.
+          </p>
           <ul className="space-y-3 text-sm">
-            <li className="flex items-center gap-3"><MailIcon className="h-4 w-4 text-primary" /> info@sakan-kareem.org</li>
-            <li className="flex items-center gap-3"><PhoneIcon className="h-4 w-4 text-primary" /> +20 000 000 0000</li>
-            <li className="flex items-center gap-3"><MapPinIcon className="h-4 w-4 text-primary" /> مكتب دولي (قيد التسجيل)</li>
+            <li className="flex items-center gap-3"><MapPinIcon className="h-4 w-4 text-primary shrink-0" /> جمهورية مصر العربية — مؤسسة مَأوَى للإسكان التنموي والإنساني (قيد الإشهار وفق القانون 149 لسنة 2019)</li>
+            <li className="flex items-center gap-3"><MailIcon className="h-4 w-4 text-primary shrink-0" /> قنوات البريد والخط الساخن الرسمية تُعلن فور إتمام القيد</li>
           </ul>
+
+          <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-4 text-xs leading-relaxed">
+            <p className="font-bold flex items-center gap-1.5 text-primary mb-1">
+              <ScaleIcon className="h-4 w-4" /> هل لديك تظلّم على طلب أو بلاغ رقابي؟
+            </p>
+            <p className="text-muted-foreground mb-2">
+              لضمان الحياد واستقلالية الفحص عن الفريق التنفيذي، قدّم تظلمك أو بلاغك مباشرةً عبر بوابة التظلمات المستقلة بمهلة رد ملزمة خلال 14 يوماً.
+            </p>
+            <Link to="/grievances" className="font-semibold text-primary underline">انتقل إلى بوابة التظلمات وبلاغات النزاهة ←</Link>
+          </div>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); m.mutate(); }} className="space-y-4 rounded-2xl border border-border bg-card p-6">
           <F label="الاسم"><input required minLength={2} maxLength={120} value={f.name} onChange={(e) => set("name", e.target.value)} className={inp} /></F>
