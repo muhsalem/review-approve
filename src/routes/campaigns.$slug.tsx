@@ -138,28 +138,33 @@ function PledgeBox({ campaignId, currency, slug }: { campaignId: string; currenc
   const { user } = useSession();
   const qc = useQueryClient();
   const pledgeFn = useServerFn(pledgeDonation);
-  const [amount, setAmount] = useState<number>(50);
+  const effectiveCurrency = currency || "EGP";
+  const [amount, setAmount] = useState<number>(300);
+  const [fundType, setFundType] = useState<"sadaqah" | "zakat" | "sadaqah_jariyah" | "waqf">("sadaqah");
   const [anon, setAnon] = useState(false);
+  const [donorEmail, setDonorEmail] = useState("");
   const [msg, setMsg] = useState("");
   const [monthly, setMonthly] = useState(false);
 
   const m = useMutation({
     mutationFn: (v: { amount: number; is_anonymous: boolean; message?: string }) =>
-      pledgeFn({ data: { campaign_id: campaignId, amount: v.amount, currency, is_anonymous: v.is_anonymous, message: v.message } }),
-    onSuccess: () => {
-      toast.success("تم تسجيل تعهدك بالتبرع. سنتواصل معك لإكمال الدفع.");
+      pledgeFn({
+        data: {
+          campaign_id: campaignId,
+          amount: v.amount,
+          currency: effectiveCurrency,
+          fund_type: fundType,
+          is_anonymous: v.is_anonymous,
+          donor_email: donorEmail.trim() || user?.email || undefined,
+          message: v.message,
+        },
+      }),
+    onSuccess: (res: any) => {
+      toast.success(`تم تسجيل مساهمتك (مرجع: ${res?.reference ?? "MAWA"}). سنتواصل معك لإكمال الدفع المعتمد.`);
       qc.invalidateQueries({ queryKey: ["campaign", slug] });
     },
     onError: (e: any) => toast.error(e.message ?? "تعذّر التسجيل"),
   });
-
-  if (!user) {
-    return (
-      <Link to="/auth" className="block w-full text-center rounded-lg bg-primary py-2.5 font-semibold text-primary-foreground hover:opacity-90">
-        سجّل الدخول للتبرع
-      </Link>
-    );
-  }
 
   const prefix = monthly ? "شهرياً" : "دفعة واحدة";
 
@@ -178,12 +183,25 @@ function PledgeBox({ campaignId, currency, slug }: { campaignId: string; currenc
         <button type="button" onClick={() => setMonthly(true)} className={`flex-1 rounded px-2 py-1.5 text-xs font-medium ${monthly ? "bg-background shadow" : "text-muted-foreground"}`}>شهري</button>
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1">المبلغ ({currency}) — {prefix}</label>
+        <label className="block text-xs font-medium mb-1">وعاء التبرع</label>
+        <select
+          value={fundType}
+          onChange={(e) => setFundType(e.target.value as any)}
+          className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs"
+        >
+          <option value="sadaqah">صدقة عامة</option>
+          <option value="zakat">زكاة مال (وعاء منفصل بشرط التمليك)</option>
+          <option value="sadaqah_jariyah">صدقة جارية</option>
+          <option value="waqf">وقف صيانة واستدامة</option>
+        </select>
+      </div>
+      <div>
+        <label className="block text-sm font-medium mb-1">المبلغ ({effectiveCurrency}) — {prefix}</label>
         <div className="grid grid-cols-4 gap-1.5 mb-2">
-          {[10, 25, 50, 100, 250, 500, 1000, 0].map((v) => (
+          {[50, 100, 300, 600, 1200, 3500, 5000, 0].map((v) => (
             <button key={v} type="button" onClick={() => v > 0 && setAmount(v)}
               className={`rounded-md border px-1 py-1.5 text-xs font-medium transition-colors ${amount === v ? "border-primary bg-primary/10 text-primary" : "border-input hover:bg-accent"}`}>
-              {v === 0 ? "مخصص" : v}
+              {v === 0 ? "مخصص" : v.toLocaleString("en-US")}
             </button>
           ))}
         </div>
@@ -193,6 +211,19 @@ function PledgeBox({ campaignId, currency, slug }: { campaignId: string; currenc
           className="w-full rounded-lg border border-input bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
         />
       </div>
+      {!user && (
+        <div>
+          <label className="block text-xs font-medium mb-1">بريد إلكتروني للإيصال (اختياري — بدون اشتراط تسجيل حساب)</label>
+          <input
+            type="email"
+            maxLength={200}
+            value={donorEmail}
+            onChange={(e) => setDonorEmail(e.target.value)}
+            placeholder="name@example.com"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+        </div>
+      )}
       <div>
         <label className="block text-sm font-medium mb-1">رسالة (اختياري)</label>
         <textarea maxLength={500} value={msg} onChange={(e) => setMsg(e.target.value)} rows={2}
@@ -200,14 +231,14 @@ function PledgeBox({ campaignId, currency, slug }: { campaignId: string; currenc
       </div>
       <label className="flex items-center gap-2 text-sm cursor-pointer">
         <input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} />
-        تبرع باسم مجهول
+        تبرع كفاعل خير (مجهول الاسم)
       </label>
       <button disabled={m.isPending} type="submit"
         className="w-full rounded-lg bg-primary py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity">
-        {m.isPending ? "..." : `تبرع بـ ${amount} ${currency} ${monthly ? "شهرياً" : ""}`}
+        {m.isPending ? "..." : `ساهم بـ ${amount.toLocaleString("en-US")} ${effectiveCurrency} ${monthly ? "شهرياً" : ""}`}
       </button>
       <p className="text-[11px] text-muted-foreground leading-relaxed">
-        بوابة الدفع الآلية غير متاحة حالياً في منطقة تشغيل الحساب. سيتم تسجيل التعهد وسنتواصل معك لإكمال التحويل عبر قناة معتمدة، مع إصدار إيصال رسمي.
+        يُسجَّل التبرع في وعائه المالي المخصص، ويُفعَّل التحصيل عبر القنوات المصرية المرخصة (فوري، باي موب، إنستاباي، التحويل البنكي) وفق ترخيص جمع المال بالقانون 149/2019 مع إصدار إيصال رسمي.
       </p>
     </form>
   );

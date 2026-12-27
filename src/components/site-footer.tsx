@@ -11,38 +11,43 @@ export function SiteFooter() {
         <div className="md:col-span-1">
           <div className="mb-4"><BrandLogo /></div>
           <p className="text-muted-foreground leading-relaxed">
-            لأن السكن المناسب حق لكل إنسان. نربط الاحتياج بالحل والتمويل والتنفيذ، لنحفظ كرامة الأسرة ونبني أمانًا يدوم.
+            مؤسسة مَأوَى للإسكان التنموي والإنساني. نربط الاحتياج بالحل الهندسي والتمويل والتنفيذ الموثّق، لنحفظ كرامة الأسرة ونبني أماناً يدوم.
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            جميع خدمات التقييم والمساعدة السكنية مجانية 100% بلا وسطاء.
           </p>
         </div>
         <div>
-          <div className="font-semibold mb-3">المنصة</div>
+          <div className="font-semibold mb-3">البرامج والحوكمة</div>
           <ul className="space-y-2 text-muted-foreground">
-            <li><Link to="/campaigns" className="hover:text-primary">الحملات</Link></li>
-            <li><Link to="/stories" className="hover:text-primary">قصص نجاح</Link></li>
-            <li><Link to="/transparency" className="hover:text-primary">الشفافية</Link></li>
-            <li><Link to="/partners" className="hover:text-primary">الشركاء</Link></li>
+            <li><Link to="/programs" className="hover:text-primary">برامج الدعم السكني</Link></li>
+            <li><Link to="/campaigns" className="hover:text-primary">الحملات المعتمدة</Link></li>
+            <li><Link to="/transparency" className="hover:text-primary">الشفافية والأوعية الخمسة</Link></li>
+            <li><Link to="/distribution" className="hover:text-primary">أين تذهب تبرعاتك؟</Link></li>
+            <li><Link to="/grievances" className="hover:text-primary font-medium text-primary">بوابة التظلمات وبلاغات النزاهة</Link></li>
           </ul>
         </div>
         <div>
-          <div className="font-semibold mb-3">تفاعل</div>
+          <div className="font-semibold mb-3">المشاركة والخدمات</div>
           <ul className="space-y-2 text-muted-foreground">
-            <li><Link to="/apply" className="hover:text-primary">طلب مساعدة</Link></li>
-            <li><Link to="/zakat" className="hover:text-primary">حاسبة الزكاة</Link></li>
-            <li><Link to="/faq" className="hover:text-primary">أسئلة شائعة</Link></li>
+            <li><Link to="/apply" className="hover:text-primary">طلب مساعدة سكنية</Link></li>
+            <li><Link to="/donate" className="hover:text-primary">ساهم الآن</Link></li>
+            <li><Link to="/zakat" className="hover:text-primary">حاسبة الزكاة الشرعية (ج.م)</Link></li>
+            <li><Link to="/csr" className="hover:text-primary">شراكات الشركات (CSR)</Link></li>
+            <li><Link to="/about" className="hover:text-primary">عن المؤسسة والميثاق الهندسي</Link></li>
             <li><Link to="/contact" className="hover:text-primary">تواصل معنا</Link></li>
-            <li><Link to="/about" className="hover:text-primary">عن المنصة</Link></li>
           </ul>
         </div>
         <div>
           <div className="font-semibold mb-3">النشرة البريدية</div>
           <p className="text-muted-foreground mb-3 text-xs leading-relaxed">
-            اشترك ليصلك آخر الحملات والقصص والتقارير.
+            اشترك ليصلك تقارير الأثر الدورية والحملات المعتمدة.
           </p>
           <NewsletterForm />
         </div>
       </div>
-      <div className="border-t border-border py-4 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} مؤسسة مَأوَى · منصة الإسكان الإنساني · السكن حق، والكرامة أساس.
+      <div className="border-t border-border py-4 text-center text-xs text-muted-foreground px-4">
+        © {new Date().getFullYear()} مؤسسة مَأوَى للإسكان التنموي والإنساني (قيد الإشهار وفق القانون 149 لسنة 2019 — مصر) · السكن حق، والكرامة أساس.
       </div>
     </footer>
   );

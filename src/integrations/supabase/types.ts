@@ -522,7 +522,10 @@ export type Database = {
           created_at: string
           currency: string
           display_name: string | null
+          donor_email: string | null
           donor_id: string | null
+          donor_phone: string | null
+          fund_type: string
           id: string
           is_anonymous: boolean
           message: string | null
@@ -538,7 +541,10 @@ export type Database = {
           created_at?: string
           currency?: string
           display_name?: string | null
+          donor_email?: string | null
           donor_id?: string | null
+          donor_phone?: string | null
+          fund_type?: string
           id?: string
           is_anonymous?: boolean
           message?: string | null
@@ -554,7 +560,10 @@ export type Database = {
           created_at?: string
           currency?: string
           display_name?: string | null
+          donor_email?: string | null
           donor_id?: string | null
+          donor_phone?: string | null
+          fund_type?: string
           id?: string
           is_anonymous?: boolean
           message?: string | null
@@ -610,6 +619,60 @@ export type Database = {
           question?: string
           sort_order?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      grievances: {
+        Row: {
+          applicant_name: string
+          contact_email: string | null
+          contact_phone: string | null
+          created_at: string
+          details: string
+          governorate: string | null
+          grievance_type: string
+          id: string
+          reference_code: string | null
+          resolution_note: string | null
+          reviewed_by: string | null
+          sla_due_at: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          applicant_name: string
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          details: string
+          governorate?: string | null
+          grievance_type: string
+          id?: string
+          reference_code?: string | null
+          resolution_note?: string | null
+          reviewed_by?: string | null
+          sla_due_at?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          applicant_name?: string
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          details?: string
+          governorate?: string | null
+          grievance_type?: string
+          id?: string
+          reference_code?: string | null
+          resolution_note?: string | null
+          reviewed_by?: string | null
+          sla_due_at?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -1059,6 +1122,7 @@ export type Database = {
       partners_directory: {
         Row: {
           city: string | null
+          coi_declared: boolean
           compliance_score: number | null
           contact_name: string | null
           created_at: string
@@ -1074,6 +1138,7 @@ export type Database = {
           performance_score: number | null
           phone: string | null
           registration_number: string | null
+          retention_rate: number
           specializations: string[]
           tax_number: string | null
           updated_at: string
@@ -1084,6 +1149,7 @@ export type Database = {
         }
         Insert: {
           city?: string | null
+          coi_declared?: boolean
           compliance_score?: number | null
           contact_name?: string | null
           created_at?: string
@@ -1099,6 +1165,7 @@ export type Database = {
           performance_score?: number | null
           phone?: string | null
           registration_number?: string | null
+          retention_rate?: number
           specializations?: string[]
           tax_number?: string | null
           updated_at?: string
@@ -1109,6 +1176,7 @@ export type Database = {
         }
         Update: {
           city?: string | null
+          coi_declared?: boolean
           compliance_score?: number | null
           contact_name?: string | null
           created_at?: string
@@ -1124,6 +1192,7 @@ export type Database = {
           performance_score?: number | null
           phone?: string | null
           registration_number?: string | null
+          retention_rate?: number
           specializations?: string[]
           tax_number?: string | null
           updated_at?: string

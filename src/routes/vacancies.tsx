@@ -13,9 +13,9 @@ export const Route = createFileRoute("/vacancies")({
   head: () => ({
     meta: [
       { title: "بنك الوحدات الشاغرة — مَأوَى" },
-      { name: "description", content: "سجّل وحدتك السكنية الشاغرة أو تصفّح الوحدات المتاحة للسكن المؤقت والإيجار الاجتماعي والمشاركة، وربطها بالأسر المحتاجة." },
+      { name: "description", content: "سجّل وحدتك السكنية المستقلة الشاغرة أو تصفّح الوحدات المتاحة للسكن المؤقت والإيجار الاجتماعي المدعوم، وربطها بالأسر المحتاجة بخصوصية تامة." },
       { property: "og:title", content: "بنك الوحدات الشاغرة — مَأوَى" },
-      { property: "og:description", content: "وحدة مغلقة اليوم قد تكون مأوى أسرة غداً." },
+      { property: "og:description", content: "وحدة مستقلة مغلقة اليوم قد تكون مأوى كريماً لأسرة غداً." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -24,14 +24,13 @@ export const Route = createFileRoute("/vacancies")({
 });
 
 export const OFFER_LABELS: Record<string, string> = {
-  free: "سكن مجاني مؤقت",
-  subsidized: "إيجار مدعوم",
-  social_rent: "إيجار اجتماعي",
-  temporary: "إيواء طارئ مؤقت",
-  shared: "مشاركة سكن",
+  free: "استضافة مجانية مستقلة (حق انتفاع مؤقت)",
+  subsidized: "إيجار مدعوم جزئياً",
+  social_rent: "إيجار اجتماعي ميسّر",
+  temporary: "إيواء طارئ انتقالي (3–6 أشهر)",
 };
 
-const UNIT_TYPES = ["شقة", "غرفة", "منزل مستقل", "دور كامل", "استوديو", "وحدة تحت الإنشاء"];
+const UNIT_TYPES = ["شقة مستقلة", "منزل مستقل", "دور كامل", "استوديو مستقل"];
 
 function VacanciesPage() {
   const { user } = useSession();
@@ -46,7 +45,7 @@ function VacanciesPage() {
   const [gov, setGov] = useState("");
   const [offer, setOffer] = useState("");
   const [form, setForm] = useState({
-    unit_type: "شقة", offer_type: "social_rent", governorate: "", city: "",
+    unit_type: "شقة مستقلة", offer_type: "social_rent", governorate: "", city: "",
     rooms: 2, area_sqm: "", monthly_rent: "", unit_condition: "", contact_phone: "", notes: "",
   });
 

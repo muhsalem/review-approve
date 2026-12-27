@@ -1,6 +1,27 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
+import { BASE_CURRENCY, toEGP } from "@/lib/currency";
+
+function createOptionalClient(token?: string | null) {
+  const url = process.env.SUPABASE_URL!;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
+  return createClient<Database>(url, key, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    global: {
+      ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+      fetch: (input, init) => {
+        const h = new Headers(init?.headers);
+        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+        h.set("apikey", key);
+        return fetch(input, { ...init, headers: h });
+      },
+    },
+  });
+}
 
 async function assertAdmin(context: any) {
   const { data, error } = await context.supabase.rpc("has_role", {
@@ -199,7 +220,7 @@ const createCampaignSchema = z.object({
   city: z.string().trim().max(80).optional(),
   cover_image_url: z.string().url().optional().or(z.literal("")),
   goal_amount: z.number().min(1).max(100_000_000),
-  currency: z.string().trim().length(3).default("USD"),
+  currency: z.string().trim().length(3).default(BASE_CURRENCY),
   status: z.enum(["draft", "active"]).default("active"),
 });
 
@@ -231,38 +252,59 @@ export const createCampaign = createServerFn({ method: "POST" })
 
 const pledgeSchema = z.object({
   campaign_id: z.string().uuid(),
-  amount: z.number().min(1).max(1_000_000),
-  currency: z.string().trim().length(3).default("USD"),
+  amount: z.number().min(1).max(10_000_000),
+  currency: z.string().trim().length(3).default(BASE_CURRENCY),
+  fund_type: z.enum(["zakat", "sadaqah", "sadaqah_jariyah", "waqf", "csr"]).default("sadaqah"),
   is_anonymous: z.boolean().default(false),
   display_name: z.string().trim().max(100).optional(),
+  donor_email: z.string().trim().email().max(200).optional().or(z.literal("")),
+  donor_phone: z.string().trim().max(30).optional(),
   message: z.string().trim().max(500).optional(),
   subprogram: z.string().trim().max(60).optional(),
 });
 
-// Records donor intent. Payments provider integration is not available for the
-// project's region; a real Stripe/Paddle checkout will replace this later.
+// يسجّل نيّة/تعهّد التبرع (للزوار أو المسجّلين دون جدار دخول إجباري) مع حفظ الفصل المحاسبي للأوعية،
+// وتبقى حالة التحصيل والتخصيص خاضعة للمراجعة البشرية وبوابة الدفع المرخصة وفق القانون 149/2019.
 export const pledgeDonation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => pledgeSchema.parse(i))
-  .handler(async ({ data, context }) => {
-    const { data: row, error } = await context.supabase
+  .handler(async ({ data }) => {
+    const authHeader = getRequest()?.headers?.get("authorization");
+    const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7).trim() : null;
+    const validJwt = token && token.split(".").length === 3 ? token : null;
+
+    let userId: string | null = null;
+    let client = createOptionalClient(null);
+
+    if (validJwt) {
+      const authed = createOptionalClient(validJwt);
+      const { data: claimsRes, error: claimsErr } = await authed.auth.getClaims(validJwt);
+      if (!claimsErr && claimsRes?.claims?.sub) {
+        userId = claimsRes.claims.sub;
+        client = authed;
+      }
+    }
+
+    const donationId = crypto.randomUUID();
+    const { error } = await client
       .from("donations")
       .insert({
+        id: donationId,
         campaign_id: data.campaign_id,
-        donor_id: context.userId,
+        donor_id: userId,
         amount: data.amount,
-        currency: data.currency,
+        currency: data.currency || BASE_CURRENCY,
+        fund_type: data.fund_type,
         provider: "manual",
         status: "pending",
         is_anonymous: data.is_anonymous,
-        display_name: data.is_anonymous ? null : data.display_name ?? null,
+        display_name: data.is_anonymous ? null : data.display_name || null,
+        donor_email: data.donor_email ? data.donor_email.trim().toLowerCase() : null,
+        donor_phone: data.donor_phone?.trim() || null,
         message: data.message ?? null,
         subprogram: data.subprogram ?? null,
-      })
-      .select("id")
-      .single();
+      });
     if (error) throw new Error(error.message);
-    return { id: row.id };
+    return { id: donationId, reference: donationId.slice(0, 8).toUpperCase() };
   });
 
 /** يربط التبرعات غير المرتبطة بالحالات المعتمدة تلقائياً وفق فئة البرنامج والأقدمية. */
@@ -313,7 +355,7 @@ export const autoLinkDonations = createServerFn({ method: "POST" })
     return { linked };
   });
 
-/** إجمالي التبرعات المرتبطة بكل حالة معتمدة. */
+/** إجمالي التبرعات المرتبطة بكل حالة معتمدة (مقوّمة بالجنيه المصري الموحّد). */
 export const getCaseFunding = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -326,8 +368,8 @@ export const getCaseFunding = createServerFn({ method: "GET" })
     const map: Record<string, { total: number; currency: string; count: number }> = {};
     for (const d of data ?? []) {
       const key = d.application_id as string;
-      map[key] ??= { total: 0, currency: d.currency ?? "USD", count: 0 };
-      map[key].total += Number(d.amount || 0);
+      map[key] ??= { total: 0, currency: BASE_CURRENCY, count: 0 };
+      map[key].total += toEGP(d.amount, d.currency);
       map[key].count++;
     }
     return map;

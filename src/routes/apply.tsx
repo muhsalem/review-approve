@@ -68,10 +68,15 @@ function ApplyPage() {
   if (!user) {
     return (
       <PageShell>
-        <div className="rounded-2xl border border-border bg-card p-8 text-center max-w-md mx-auto">
-          <h1 className="text-xl font-bold mb-2">سجّل الدخول للمتابعة</h1>
-          <p className="text-sm text-muted-foreground mb-4">لحماية بياناتك، يجب إنشاء حساب أولاً.</p>
-          <Link to="/auth" className="inline-flex rounded-lg bg-primary px-5 py-2.5 font-semibold text-primary-foreground">دخول / تسجيل</Link>
+        <div className="rounded-2xl border border-border bg-card p-8 text-center max-w-md mx-auto space-y-4">
+          <h1 className="text-xl font-bold">سجّل الدخول لتقديم طلبك بسرية تامة</h1>
+          <p className="text-sm text-muted-foreground">
+            لحماية بيانات وصور مسكنك، يُحفظ الطلب في حسابك المشفّر فقط ولا يُنشر للعامة. جميع خدمات التقييم والمساعدة في مَأوَى <strong>مجانية 100% بلا أي رسوم أو وسطاء</strong>.
+          </p>
+          <Link to="/auth" className="inline-flex rounded-lg bg-primary px-5 py-2.5 font-semibold text-primary-foreground">دخول / إنشاء حساب مجاني</Link>
+          <p className="text-xs text-muted-foreground pt-2 border-t border-border">
+            إذا تعذّر عليك استخدام البريد الإلكتروني، يمكنك التقديم عبر الباحث الاجتماعي في أقرب جمعية قاعدية شريكة أو مراسلتنا عبر <Link to="/contact" className="text-primary underline">صفحة التواصل</Link>.
+          </p>
         </div>
       </PageShell>
     );
@@ -133,10 +138,10 @@ function ApplyPage() {
   return (
     <PageShell>
       <Toaster richColors position="top-center" />
-      <h1 className="text-3xl font-black text-primary mb-2">طلب مساعدة سكنية</h1>
+      <h1 className="text-3xl font-black text-primary mb-2">طلب مساعدة سكنية (مجاناً بالكامل)</h1>
       <p className="text-sm text-muted-foreground mb-6">
-        النموذج من ثلاث خطوات: اختيار البرنامج وقراءة شروطه، بياناتك الأساسية، ثم استبيان مؤشر الأمن السكني.
-        عند الإرسال يصل الطلب والتقييم تلقائياً إلى لوحة فريق المراجعة.
+        النموذج من ثلاث خطوات: اختيار البرنامج وقراءة شروطه، بياناتك الأساسية، ثم استبيان مؤشر الأمن السكني (استمارة بحث حالة داخلية لطالبي الخدمة).
+        لا نتقاضى أي رسوم ولا نشترط تصوير وجوه أفراد الأسرة.
       </p>
 
       <form onSubmit={onSubmit} className="space-y-6">
@@ -189,10 +194,10 @@ function ApplyPage() {
                 <ul className="list-disc space-y-1 pe-5 text-sm text-muted-foreground">
                   <li>أن يكون الاحتياج ضمن فئة «{CATEGORY_LABELS[selectedProgram.category] ?? selectedProgram.category}».</li>
                   <li>تعبئة استبيان مؤشر الأمن السكني كاملاً بإجابات صحيحة ومطابقة للواقع.</li>
-                  <li>الموافقة على زيارة ميدانية للتحقق من الحالة قبل اعتماد أي دعم.</li>
-                  <li>ألّا يتجاوز المبلغ المطلوب الحد الأقصى للبرنامج، وأي زيادة تحتاج قرار لجنة.</li>
-                  <li>الطلب المكرر أو غير الصحيح البيانات يُرفض ويُسجَّل في سجل القرارات.</li>
-                  <li>الأولوية تُمنح حسب درجة المؤشر لا حسب ترتيب التقديم.</li>
+                  <li>الموافقة على زيارة ميدانية للتحقق الاجتماعي والهندسي قبل اعتماد أي دعم (ويُصرف الدعم للمقاول/المالك مباشرة لا نقداً).</li>
+                  <li>ألّا يتجاوز المبلغ المطلوب الحد الأقصى للبرنامج، وأي زيادة تحتاج قرار لجنة البت المستقلة.</li>
+                  <li>يحق لمقدّم الطلب التظلّم مجاناً عبر <Link to="/grievances" className="text-primary underline">بوابة التظلمات</Link> في حال رفض طلبه أو تأخره.</li>
+                  <li>الأولوية تُمنح حسب درجة المؤشر وقواعد الخطر القاطع لا حسب ترتيب التقديم.</li>
                 </ul>
               </div>
             </div>
@@ -206,9 +211,9 @@ function ApplyPage() {
         {/* الخطوة 2 — البيانات */}
         <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] space-y-4">
           <StepTitle n={2} title="بيانات مقدّم الطلب" />
-          <p className="text-xs text-muted-foreground">بياناتك محمية — فقط أنت وفريق المراجعة يمكنهم الاطلاع عليها.</p>
+          <p className="text-xs text-muted-foreground">بياناتك محمية وفق قانون حماية البيانات الشخصية رقم 151 لسنة 2020 — فقط أنت وفريق المراجعة المختص يمكنهم الاطلاع عليها.</p>
           <Row><Field name="full_name" label="الاسم الكامل" required /><Field name="phone" label="هاتف للتواصل (اختياري)" /></Row>
-          <Row><Field name="country" label="الدولة" required /><Field name="city" label="المدينة (اختياري)" /></Row>
+          <Row><Field name="country" label="الدولة" defaultValue="مصر" required /><Field name="city" label="المحافظة / المركز / الحي" /></Row>
           <Row>
             <Field name="household_size" label="عدد أفراد الأسرة" type="number" />
             <label className="block">
@@ -220,17 +225,17 @@ function ApplyPage() {
               </select>
             </label>
           </Row>
-          <Field name="requested_amount" label="المبلغ المطلوب (USD، اختياري)" type="number" />
+          <Field name="requested_amount" label="التكلفة التقديرية المطلوبة بالجنيه المصري (EGP — اختياري، يقدّرها المهندس الميداني)" type="number" />
           <label className="block">
-            <span className="mb-1 block text-sm font-medium">اشرح حالتك</span>
+            <span className="mb-1 block text-sm font-medium">اشرح حالتك (وفي حال الترميم بملكية خاصة، يُعد التقديم تفويضاً للمعاينة الفنية)</span>
             <textarea name="situation" required minLength={20} maxLength={4000} rows={6}
               className="w-full rounded-lg border border-input bg-background px-3 py-2" />
           </label>
 
           <div className="rounded-xl border border-dashed border-border p-4">
-            <p className="text-sm font-medium">صور المنزل (حتى 6 صور — اختياري لكنها تسرّع المراجعة)</p>
+            <p className="text-sm font-medium">صور المسكن فقط بدون وجوه (حتى 6 صور — اختياري لكنها تسرّع المراجعة الهندسية)</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              صوّر الأجزاء المتضررة: السقف، الجدران، دورة المياه، الغرف. الصور خاصة تماماً ولا يراها إلا فريق المراجعة.
+              صوّر الأجزاء المتضررة فقط: السقف، الجدران، دورة المياه، لوحة الكهرباء. تجنّب تصوير وجوه أفراد الأسرة أو بطاقات الهوية في الصور العامة.
             </p>
             <input
               type="file"
@@ -253,7 +258,7 @@ function ApplyPage() {
         <section className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] space-y-4">
           <StepTitle n={3} title="استبيان مؤشر الأمن السكني" />
           <p className="text-xs text-muted-foreground">
-            اختر الوصف الأقرب لواقعك في كل عامل. تُحتسب درجة أولية تلقائياً وتُراجَع لاحقاً من فريق المراجعة ميدانياً.
+            اختر الوصف الأقرب لواقعك في كل عامل. تُحتسب درجة أولية تلقائياً (مع تطبيق قواعد الخطر الإنشائي والحياتي القاطع) وتُراجَع لاحقاً ميدانياً.
             الإجابات غير الصحيحة سبب كافٍ لرفض الطلب.
           </p>
           <div className="text-xs font-medium text-muted-foreground">
@@ -286,13 +291,22 @@ function ApplyPage() {
           </div>
 
           {preview && (
-            <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm">
-              <span className="font-semibold">الدرجة الأولية: {preview.score} / 100</span>
-              <span className={`ms-2 rounded-full px-2 py-0.5 text-xs font-semibold ${bandInfo(preview.band).className}`}>
-                {bandInfo(preview.band).label}
-              </span>
-              <p className="mt-1 text-xs text-muted-foreground">
-                مدة المراجعة المستهدفة لهذه الفئة: {bandInfo(preview.band).slaDays} أيام. الدرجة أولية وقابلة للتعديل بعد التحقق.
+            <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm space-y-2">
+              <div>
+                <span className="font-semibold">الدرجة الأولية: {preview.score} / 100</span>
+                <span className={`ms-2 rounded-full px-2 py-0.5 text-xs font-semibold ${bandInfo(preview.band).className}`}>
+                  {bandInfo(preview.band).label}
+                </span>
+              </div>
+              {preview.redFlags.length > 0 && (
+                <ul className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive space-y-1">
+                  {preview.redFlags.map((rf) => (
+                    <li key={rf}>• تم تفعيل أولوية السلامة العاجلة: {rf}</li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-xs text-muted-foreground">
+                مدة المراجعة المستهدفة لهذه الفئة: {bandInfo(preview.band).slaDays} أيام. الدرجة أولية وقابلة للتعديل بعد التحقق الاجتماعي والهندسي.
               </p>
             </div>
           )}
@@ -335,11 +349,11 @@ function PageShell({ children }: { children: React.ReactNode }) {
   );
 }
 function Row({ children }: { children: React.ReactNode }) { return <div className="grid gap-4 md:grid-cols-2">{children}</div>; }
-function Field({ name, label, type = "text", required }: { name: string; label: string; type?: string; required?: boolean }) {
+function Field({ name, label, type = "text", required, defaultValue }: { name: string; label: string; type?: string; required?: boolean; defaultValue?: string }) {
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium">{label}</span>
-      <input name={name} type={type} required={required} className="w-full rounded-lg border border-input bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring" />
+      <input name={name} type={type} required={required} defaultValue={defaultValue} className="w-full rounded-lg border border-input bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring" />
     </label>
   );
 }
