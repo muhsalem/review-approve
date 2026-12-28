@@ -32,6 +32,11 @@ export function AdequateHousing() {
             <p className="mt-3 text-sm leading-7 opacity-90">نحو حلول تحفظ الإنسان، لا مجرد مبانٍ تؤويه.</p>
           </div>
         </div>
+        <div className="mt-6 rounded-2xl border border-primary/20 bg-card p-6 sm:p-8">
+          <h3 className="text-xl font-bold text-primary">المساعدة مجانية بالكامل للأسر المستحقة</h3>
+          <p className="mt-3 text-sm leading-7 text-muted-foreground">تبرعات الداعمين تموّل المساعدة السكنية دون أي رسوم أو عمولات على الأسرة، من تقديم الطلب والتقييم إلى تنفيذ المساعدة المعتمدة.</p>
+          <p className="mt-2 text-sm leading-7 text-muted-foreground">تقديم الطلب لا يعني قبولًا تلقائيًا؛ تُراجع كل حالة بشريًا وفق شروط البرنامج واحتياج الأسرة.</p>
+        </div>
       </div>
     </section>
   );

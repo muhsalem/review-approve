@@ -84,7 +84,7 @@ function HomePage() {
             </div>
           </div>
           <div className="mx-auto grid max-w-6xl gap-3 px-4 pb-14 sm:grid-cols-2 lg:grid-cols-4">
-            <HeroCta to="/apply" title="اطلب مساعدة سكنية" body="قدّم طلبًا لأسرتك بخصوصية تامة." primary />
+            <HeroCta to="/apply" title="اطلب مساعدة سكنية" body="مساعدة مجانية للأسر المستحقة، بخصوصية تامة." primary />
             <HeroCta to="/donate" title="ساهم في مأوى" body="تبرّع لمشروع أو بند محدد." />
             <HeroCta to="/campaigns" title="استكشف المشروعات" body="تابع المشاريع ومراحل تنفيذها." />
             <HeroCta to="/csr" title="كن شريكًا" body="للشركات والمقاولين والمؤسسات." />
